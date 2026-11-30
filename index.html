@@ -376,6 +376,29 @@ table.h-tab{width:100%;border-collapse:collapse;table-layout:fixed;font-size:12p
 .h-firmas .fl{display:grid;grid-template-columns:5fr 32fr 28fr 38fr;font-weight:700;font-size:12px}
 .h-firmas .fl span i{display:block;height:40px;border-bottom:1px solid #000;margin:0 4px}
 /* ---------- impresión ---------- */
+
+/* ---- Panel de estadísticas (dashboard) ---- */
+.dash-hero{display:flex;align-items:center;gap:18px;background:linear-gradient(120deg,#1c2b5a 0%,#2c4aa8 55%,#0f9d8c 130%);color:#fff;border-radius:16px;padding:18px 24px;margin:0 0 14px;box-shadow:0 8px 24px rgba(28,43,90,.25);-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.dash-hero small{opacity:.8;font-size:12px;font-weight:600}.dash-hero h2{margin:2px 0 4px;font-size:22px;color:#fff}.dash-hero p{margin:0;opacity:.85;font-size:12.5px}
+.dash-hero .hero-n{font-size:40px;font-weight:800;line-height:1;text-align:right}.dash-hero .hero-n small{display:block;font-size:11px;font-weight:600;margin-top:4px}
+.kpis{grid-template-columns:repeat(4,minmax(0,1fr))}@media (max-width:900px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.kpis .kpi{border:1px solid var(--line);border-top:4px solid var(--tone,#3b63d9);background:linear-gradient(180deg,#fff,#f6f8fd);border-radius:14px}
+.kpis .kpi:nth-child(1){--tone:#3b63d9}.kpis .kpi:nth-child(2){--tone:#7c5cdb}.kpis .kpi:nth-child(3){--tone:#0f9d8c}.kpis .kpi:nth-child(4){--tone:#e5484d}.kpis .kpi:nth-child(5){--tone:#2ab4e8}.kpis .kpi:nth-child(6){--tone:#f5a524}.kpis .kpi:nth-child(7){--tone:#e05d9b}.kpis .kpi:nth-child(8){--tone:#1c2b5a}
+.dash-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-bottom:16px}.dash-grid .wide{grid-column:span 2}
+@media (max-width:1100px){.dash-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}@media (max-width:700px){.dash-grid{grid-template-columns:1fr}.dash-grid .wide{grid-column:auto}}
+.dash-grid .chart-card{padding:14px 16px;border-radius:16px;transition:transform .15s,box-shadow .15s;cursor:zoom-in}
+.dash-grid .chart-card:hover{transform:translateY(-2px);box-shadow:0 10px 26px rgba(28,43,90,.14)}
+.cc-h{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}.cc-h h3{margin:0;font-size:14px}.cc-h p{margin:2px 0 8px;font-size:11.5px;color:var(--muted)}
+.zoom-ic{font-size:16px;color:var(--muted);opacity:.5}.chart-card:hover .zoom-ic{opacity:1;color:var(--brand)}
+table.hm td{text-align:center}table.hm td:first-child{text-align:left}
+tr.clk{cursor:pointer}tr.clk:hover td{background:var(--brand-soft)}
+#zoomBox{position:fixed;inset:0;background:rgba(15,23,42,.74);z-index:80;display:flex;align-items:center;justify-content:center;padding:3vh 3vw}#zoomBox[hidden]{display:none}
+.zb-card{background:#fff;border-radius:18px;width:min(1500px,100%);height:100%;max-height:94vh;display:flex;flex-direction:column;padding:18px 24px 22px;box-shadow:0 20px 60px rgba(0,0,0,.4)}
+.zb-h{display:flex;justify-content:space-between;gap:12px;margin-bottom:8px}.zb-h h2{margin:0;font-size:24px}.zb-h p{margin:2px 0 0;color:var(--muted);font-size:13px}.zb-btns{display:flex;gap:6px;align-items:flex-start}
+.zb-box{flex:1;min-height:0;position:relative}
+body.proyeccion nav.side,body.proyeccion .top{display:none!important}body.proyeccion #app{grid-template-columns:1fr!important}body.proyeccion main{max-width:none;padding-top:18px}
+body.proyeccion::after{content:"Salir de pantalla completa: Esc";position:fixed;bottom:10px;right:14px;font-size:11px;color:var(--muted);background:#fff;padding:4px 10px;border-radius:999px;border:1px solid var(--line);z-index:40}
+body.proyeccion .kpi .k-v{font-size:34px}body.proyeccion .dash-grid .chart-box{min-height:300px}
 @media print{
   body{background:#fff;font-size:11px}
   .top,nav.side,.toolbar,.actions,.filters,.no-print,.back,#toasts,.tabs{display:none!important}
@@ -391,6 +414,10 @@ table.h-tab{width:100%;border-collapse:collapse;table-layout:fixed;font-size:12p
   .capsec{break-inside:auto}
 
   body.imp-hoja main>*:not(.hoja-wrap){display:none!important}
+  body.imp-ficha main>*:not(.ficha-wrap){display:none!important}
+  body.imp-zoom>*:not(#zoomBox){display:none!important}
+  body.imp-zoom #zoomBox{position:static;background:none;padding:0;display:block}.zb-card{box-shadow:none;max-height:none;height:auto;width:100%;padding:8mm}.zb-box{height:150mm}.zb-btns{display:none!important}
+  .dash-grid{grid-template-columns:1fr 1fr;gap:8px}.dash-grid .chart-card{break-inside:avoid;cursor:default;box-shadow:none}.zoom-ic{display:none}
   body.imp-seg main>*:not(.seg-wrap){display:none!important}
   body.imp-seg .rep-prev{background:none;padding:0}.seg-doc{box-shadow:none;max-width:none;padding:0}
   .seg-in::placeholder{color:transparent}
@@ -812,7 +839,7 @@ function navItems() {
   if (!p) return it;
   if (p.esProfesor && p.docenteId) { it.push(["inicio", "Mis concentrados", ICON.book]); it.push(["grupos", "Mis grupos", ICON.users]); }
   if (p.esProfesor && p.docenteId && p.rol !== "admin") it.push(["misstats", "Mis estadísticas", ICON.chart]);
-  if (p.rol === "admin" || p.rol === "director") { it.push(["stats", "Estadísticas", ICON.chart]); it.push(["docentes", "Docentes y concentrados", ICON.users]); it.push(["imprimir", "Imprimir / Descargar", ICON.print]); it.push(["informe", "Informe trimestral", ICON.doc]); it.push(["avance", "Avance de captura", ICON.check]); }
+  if (p.rol === "admin" || p.rol === "director") { it.push(["stats", "Estadísticas", ICON.chart]); it.push(["ficha", "Ficha por profesor", ICON.users]); it.push(["docentes", "Docentes y concentrados", ICON.users]); it.push(["imprimir", "Imprimir / Descargar", ICON.print]); it.push(["informe", "Informe trimestral", ICON.doc]); it.push(["avance", "Avance de captura", ICON.check]); }
   if (puedeSeguimiento()) it.push(["seguimiento", "Seguimiento práctica docente", ICON.doc]);
   if (p.rol === "secretaria") it.push(["secre", "Concentrados de mis grupos", ICON.folder]);
   if (p.rol === "admin") it.push(["admin", "Administración", ICON.gear]);
@@ -829,7 +856,7 @@ function scheduleRender(fromData) {
   clearTimeout(rTimer);
   rTimer = setTimeout(() => render(fromData), 90);
 }
-const VISTAS_ESTABLES = ["stats", "misstats", "avance", "secre", "informe", "historial", "imprimir"];
+const VISTAS_ESTABLES = ["stats", "ficha", "misstats", "avance", "secre", "informe", "historial", "imprimir"];
 function render(fromData = false) {
   if (!S.perfil || $("#app").hidden) return;
   if (!S.ready) {
@@ -1752,7 +1779,7 @@ function tablasStats(rs, F) {
   T.materia = { titulo: "Por asignatura", head: ["Asignatura", ...headG.slice(1)], num: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11],
     rows: [...agrupar(rs, r => r.materia)].map(([k, l]) => filaG(k, l)).sort((a, b) => a[0].localeCompare(b[0])) };
   T.profesor = { titulo: "Por profesor", head: ["Profesor", "Asignaciones", "Alumnos", "Evaluados", "% Capturado", "Aprobados", "Reprobados", "% Aprob.", "Promedio"], num: [1, 2, 3, 4, 5, 6, 7, 8],
-    rows: [...agrupar(rs, r => r.docenteId)].map(([k, l]) => { const g = agg(l); return [nombreDocente(k), new Set(l.map(x => x.aId)).size, l.length, g.n, g.cap, g.ap, g.rp, g.pa, g.prom]; }).sort((a, b) => a[0].localeCompare(b[0])) };
+    rows: [...agrupar(rs, r => r.docenteId)].map(([k, l]) => { const g = agg(l); return Object.assign([nombreDocente(k), new Set(l.map(x => x.aId)).size, l.length, g.n, g.cap, g.ap, g.rp, g.pa, g.prom], { id: k }); }).sort((a, b) => a[0].localeCompare(b[0])) };
   T.grado = { titulo: "Por grado", head: ["Grado", ...headG.slice(1)], num: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11],
     rows: [...agrupar(rs, r => `${r.grado}° grado`)].map(([k, l]) => filaG(k, l)).sort((a, b) => a[0].localeCompare(b[0])) };
   const porAlF = agrupar(rs.filter(r => r.ina > 0), r => r.alumnoId);
@@ -1776,7 +1803,7 @@ function celdaTabla(v, i, key) {
 }
 function htmlTabla(t, key) {
   if (!t.rows.length) return `<div class="empty">Sin datos para los filtros seleccionados.</div>`;
-  return `<div class="dt-wrap"><table class="dt"><thead><tr>${t.head.map((h, i) => `<th class="${t.num.includes(i) ? "n" : ""}">${esc(h)}</th>`).join("")}</tr></thead><tbody>${t.rows.map(r => `<tr>${r.map((v, i) => {
+  return `<div class="dt-wrap"><table class="dt"><thead><tr>${t.head.map((h, i) => `<th class="${t.num.includes(i) ? "n" : ""}">${esc(h)}</th>`).join("")}</tr></thead><tbody>${t.rows.map(r => `<tr${r.id ? ` data-ficha="${esc(r.id)}" class="clk" title="Ver la ficha de este profesor"` : ""}>${r.map((v, i) => {
     let cls = t.num.includes(i) ? "n" : "";
     if ((key === "reprobados" && i === 5) || (key === "riesgo" && i === 3)) cls += " pill-bad";
     return `<td class="${cls}">${celdaTabla(v, i, key)}</td>`;
@@ -1817,10 +1844,11 @@ function vStats(main, lockDoc) {
   const tablas = tablasStats(rs, F);
   S.ultTablas = { tablas, F, lockDoc, g, uH, uM, enRiesgo, total: alumnosU.size, totFal: null, alCondBaja: null };
   Object.assign(S.ultTablas, { totFal, alCondBaja });
-  const tab = F.tab;
+  const tab = F.tab; S.ctxTxt = textoFiltros(F, lockDoc);
   let h = `<div class="page-head"><div><h1>${lockDoc ? "Mis estadísticas" : "Estadísticas de aprovechamiento"} ${S.cfg.demo ? '<span class="badge" style="background:var(--warn-soft);color:#8a5a00;border-color:#f1dfb1;vertical-align:middle">Incluye datos de ejemplo</span>' : ""}</h1><p class="muted">Esc. Sec. Gral. "${esc(S.cfg.escuela)}" · Ciclo ${esc(S.cfg.ciclo)} · se actualiza conforme los docentes capturan</p></div>
-    <div class="actions"><button class="btn" data-act="print">${ICON.print}Imprimir</button><button class="btn primary" data-act="xls-stats">${ICON.xls}Exportar a Excel</button></div></div>
+    <div class="actions no-print"><button class="btn" data-act="proyectar" title="Pantalla completa para proyectar">Proyectar</button>${lockDoc ? "" : `<button class="btn" data-act="repDesdeStats" title="Elige qué gráficas y tablas imprimir, con vista previa">Elegir qué imprimir…</button>`}<button class="btn" data-act="print">${ICON.print}Imprimir todo</button><button class="btn primary" data-act="xls-stats">${ICON.xls}Exportar a Excel</button></div></div>
     ${filtrosHTML(F, lockDoc)}
+    <div class="dash-hero"><span class="escudo" style="width:62px;height:54px;flex:none"></span><div style="flex:1"><small>${esc(S.cfg.escuela)} · Ciclo ${esc(S.cfg.ciclo)}</small><h2>${lockDoc ? "Mi aprovechamiento" : "Aprovechamiento escolar"} · ${esc(nomT(F.T))}</h2><p>${alumnosU.size} alumnos · ${new Set(rs.map(r => r.gg)).size} grupos${lockDoc ? "" : ` · ${new Set(rs.map(r => r.docenteId)).size} docentes`} · ${esc(textoFiltros(F, lockDoc))}</p></div><div class="hero-n">${g.n ? pct(g.pa) : "—"}<small>aprobación</small></div></div>
     <p class="filtros-print"><span class="escudo" style="width:46px;height:40px;float:left;margin-right:10px"></span><b>Estadísticas · ${esc(S.cfg.escuela)} · Ciclo ${esc(S.cfg.ciclo)}</b><br>Filtros: ${esc(textoFiltros(F, lockDoc))} · Impreso el ${new Date().toLocaleDateString("es-MX")}</p>
     <div class="kpis">
       <div class="card kpi click" data-kpi="resumen" title="Ver el detalle"><span class="k-l">Alumnos</span><span class="k-v num">${alumnosU.size}</span><span class="k-s">${uH} hombres · ${uM} mujeres</span><span class="k-more">Ver detalle ›</span></div>
@@ -1836,17 +1864,8 @@ function vStats(main, lockDoc) {
     h += `<div class="card empty"><b>No hay alumnos para estos filtros</b>Cuando los docentes registren sus listas y calificaciones aparecerán aquí.</div>`;
     main.innerHTML = h; return;
   }
-  h += `<div class="charts">
-    <div class="card chart-card"><h3>Aprobación por grado</h3><p>% de evaluaciones aprobadas y reprobadas</p><div class="chart-box" style="height:190px"><canvas id="chGrado"></canvas></div></div>
-    <div class="card chart-card"><h3>Aprobados y reprobados por sexo</h3><p>Número de evaluaciones</p><div class="chart-box" style="height:190px"><canvas id="chSexo"></canvas></div></div>
-    <div class="card chart-card wide"><h3>Aprobación por grupo</h3><p>% por grado y grupo</p><div class="chart-box" style="height:260px"><canvas id="chGrupo"></canvas></div></div>
-    <div class="card chart-card"><h3>Reprobación por asignatura</h3><p>% de evaluaciones reprobadas, de mayor a menor</p><div class="chart-box" id="bxMat"><canvas id="chMat"></canvas></div></div>
-    <div class="card chart-card"><h3>Distribución de calificaciones</h3><p>${esc(nomT(F.T))}</p><div class="chart-box" style="height:240px"><canvas id="chDist"></canvas></div></div>
-    ${lockDoc ? "" : `<div class="card chart-card"><h3>Aprobación por profesor</h3><p>% de evaluaciones aprobadas</p><div class="chart-box" id="bxProf"><canvas id="chProf"></canvas></div></div>`}
-    <div class="card chart-card"><h3>Conducta registrada</h3><p>Número de registros: Buena (B), Regular (R), Mala (M)</p><div class="chart-box" style="height:240px"><canvas id="chCond"></canvas></div></div>
-    <div class="card chart-card"><h3>Inasistencias por grupo</h3><p>Total de faltas registradas</p><div class="chart-box" style="height:240px"><canvas id="chFal"></canvas></div></div>
-    <div class="card chart-card"><h3>Evolución por trimestre</h3><p>% de aprobación con los mismos filtros</p><div class="chart-box" style="height:240px"><canvas id="chEvol"></canvas></div></div>
-  </div>
+  h += `<div class="dash-grid">${CHARTS.filter(c => !(lockDoc && c.noDoc)).map(chartCard).join("")}</div>
+  <div class="card pad" style="margin-bottom:16px"><h3 style="margin:0 0 4px">Mapa de calor de reprobación</h3><p class="small muted" style="margin:0 0 8px">% de reprobación por asignatura y grado: mientras más rojo, más reprobación.</p><div class="dt-wrap">${mapaCalorHTML(rs)}</div></div>
   <div class="card pad" id="detalle">
     <div class="tabs">${[["resumen", "Resumen por grupo"], ["grado", "Por grado"], ["grupo", "Por grupo"], ["materia", "Por asignatura"], ...(lockDoc ? [] : [["profesor", "Por profesor"]]), ["reprobados", "Reprobados"], ["aprobados", "Aprobados"], ["riesgo", "Alumnos en riesgo"], ["faltas", "Faltas"], ["conducta", "Conducta"]].map(([k, t]) => `<button data-tab="${k}" class="${tab === k ? "on" : ""}">${t}</button>`).join("")}</div>
     ${["reprobados", "aprobados", "riesgo", "faltas", "conducta"].includes(tab) ? `<div class="row no-print" style="margin-bottom:10px"><input class="in" style="max-width:320px" placeholder="Buscar alumno…" data-filtro="q" value="${esc(F.q)}"></div>` : ""}
@@ -1859,15 +1878,21 @@ function vStats(main, lockDoc) {
 }
 
 /* ---------- gráficas ---------- */
-const COL = { ok: "#2a78d6", bad: "#e34948", ink2: "#52514e", muted: "#898781", grid: "#e1e0d9", surface: "#fcfcfb" };
-function destruirGraficas() { S.charts.forEach(c => { try { c.destroy(); } catch {} }); S.charts = []; }
+const COL = { ok: "#0f9d8c", bad: "#e5484d", warn: "#f5a524", blue: "#3b63d9", violet: "#7c5cdb", sky: "#2ab4e8", navy: "#1c2b5a", pink: "#e05d9b", ink2: "#475066", muted: "#8089a0", grid: "#e6e9f1", surface: "#ffffff" };
+const SERIE = [COL.blue, COL.violet, COL.sky, COL.ok, COL.warn, COL.pink, "#6e7ee8", "#2f9e6e"];
+S.chartDefs = {};
+function destruirGraficas() { cerrarZoom(); S.charts.forEach(c => { try { c.destroy(); } catch {} }); S.charts = []; }
 function baseOpts(extra = {}) {
   return Object.assign({
-    responsive: true, maintainAspectRatio: false, animation: { duration: 250 },
-    plugins: { legend: { position: "bottom", labels: { usePointStyle: true, pointStyle: "rectRounded", boxWidth: 8, boxHeight: 8, color: COL.ink2 } }, tooltip: { backgroundColor: "#15201a", padding: 10, cornerRadius: 8 } },
+    responsive: true, maintainAspectRatio: false, animation: { duration: 300 },
+    plugins: { legend: { position: "bottom", labels: { usePointStyle: true, pointStyle: "rectRounded", boxWidth: 8, boxHeight: 8, color: COL.ink2 } }, tooltip: { backgroundColor: "#16213f", padding: 10, cornerRadius: 8 } },
   }, extra);
 }
-function chart(id, cfg) { const el = document.getElementById(id); if (!el || !window.Chart) return; S.charts.push(new Chart(el, cfg)); }
+const clonarCfg = o => Array.isArray(o) ? o.map(clonarCfg) : (o && typeof o === "object" && Object.getPrototypeOf(o) === Object.prototype) ? Object.fromEntries(Object.entries(o).map(([k, v]) => [k, clonarCfg(v)])) : o;
+function chart(id, cfg) { const el = document.getElementById(id); if (!el || !window.Chart) return; S.chartDefs[id] = clonarCfg(cfg); S.charts.push(new Chart(el, cfg)); }
+const ejeY = (extra = {}) => ({ beginAtZero: true, grid: { color: COL.grid }, border: { display: false }, ticks: { color: COL.muted, precision: 0 }, ...extra });
+const ejeX = () => ({ grid: { display: false }, ticks: { color: COL.ink2 } });
+const sinLeyenda = () => ({ ...baseOpts().plugins, legend: { display: false } });
 function pctStack(id, labels, grupos, horizontal) {
   const datos = grupos.map(l => agg(l));
   const pa = datos.map(d => d.n ? d.ap / d.n * 100 : 0), pr = datos.map(d => d.n ? d.rp / d.n * 100 : 0);
@@ -1897,68 +1922,180 @@ function barrasH(id, boxId, labels, valores, color, tip) {
     })
   });
 }
+const etqGrupo = r => `${r.grado}° ${r.grupo}`;
+/* Catálogo: cada gráfica con título, tamaño y cómo se dibuja (lo usan Estadísticas, Ficha por profesor, Imprimir y la ampliación) */
+const CHARTS = [
+  { id: "chDona", t: "Aprobación general", s: "Aprobados y reprobados", h: 240, draw(rs) {
+    const g = agg(rs);
+    const centro = { id: "centro", afterDraw(c) { const { ctx, chartArea: { left, right, top, bottom } } = c, x = (left + right) / 2, y = (top + bottom) / 2, hh = bottom - top; ctx.save(); ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillStyle = COL.navy; ctx.font = `800 ${Math.max(18, hh / 6)}px "Plus Jakarta Sans", sans-serif`; ctx.fillText(g.n ? pct(g.pa) : "—", x, y - hh / 22); ctx.fillStyle = COL.muted; ctx.font = `600 ${Math.max(10, hh / 17)}px "Plus Jakarta Sans", sans-serif`; ctx.fillText("aprobación", x, y + hh / 10); ctx.restore(); } };
+    chart("chDona", { type: "doughnut", data: { labels: ["Aprobados", "Reprobados"], datasets: [{ data: [g.ap, g.rp], backgroundColor: [COL.ok, COL.bad], borderWidth: 3, borderColor: "#fff", hoverOffset: 8 }] },
+      options: baseOpts({ cutout: "68%", plugins: { ...baseOpts().plugins, tooltip: { ...baseOpts().plugins.tooltip, callbacks: { label: c => ` ${c.label}: ${c.raw} (${pct(c.raw / (g.n || 1) * 100)})` } } } }), plugins: [centro] });
+  } },
+  { id: "chGrado", t: "Aprobación por grado", s: "% de evaluaciones aprobadas y reprobadas", h: 240, draw(rs) {
+    const pg = [...agrupar(rs, r => r.grado)].sort((a, b) => a[0] - b[0]);
+    pctStack("chGrado", pg.map(([k]) => k + "° grado"), pg.map(([, l]) => l), true);
+  } },
+  { id: "chEvol", t: "Evolución por trimestre", s: "% de aprobación y promedio con los mismos filtros", h: 240, draw(rs, F, lockDoc) {
+    const ev3 = ["1", "2", "3"].map(t => agg(registros({ ...F, T: t }, lockDoc)));
+    chart("chEvol", { type: "line", data: { labels: ["1er trimestre", "2o trimestre", "3er trimestre"], datasets: [
+      { label: "% aprobación", data: ev3.map(g => g.n ? g.pa : null), borderColor: COL.ok, backgroundColor: "rgba(15,157,140,.14)", fill: true, tension: .35, yAxisID: "y", pointRadius: 5, pointBackgroundColor: "#fff", pointBorderWidth: 2, borderWidth: 3 },
+      { label: "Promedio", data: ev3.map(g => g.n ? g.prom : null), borderColor: COL.violet, tension: .35, yAxisID: "y2", borderDash: [6, 4], pointRadius: 5, pointBackgroundColor: "#fff", pointBorderWidth: 2, borderWidth: 3 }] },
+      options: baseOpts({ scales: { x: ejeX(), y: { min: 0, max: 100, grid: { color: COL.grid }, border: { display: false }, ticks: { color: COL.muted, callback: v => v + "%" } }, y2: { position: "right", min: 5, max: 10, grid: { display: false }, border: { display: false }, ticks: { color: COL.violet } } },
+        plugins: { ...baseOpts().plugins, tooltip: { ...baseOpts().plugins.tooltip, callbacks: { label: c => { const g = ev3[c.dataIndex]; return c.datasetIndex ? ` Promedio ${f1(g.prom)}` : ` ${pct(g.pa)} aprobados (${g.ap} de ${g.n})`; } } } } }) });
+  } },
+  { id: "chGrupo", t: "Aprobación por grupo", s: "% por grado y grupo", h: 260, wide: true, draw(rs) {
+    const pgr = [...agrupar(rs, etqGrupo)].sort((a, b) => a[0].localeCompare(b[0]));
+    pctStack("chGrupo", pgr.map(([k]) => k), pgr.map(([, l]) => l), false);
+  } },
+  { id: "chSexo", t: "Aprobados y reprobados por sexo", s: "Número de evaluaciones", h: 240, draw(rs) {
+    const gs = agg(rs);
+    chart("chSexo", { type: "bar", data: { labels: ["Hombres", "Mujeres"], datasets: [
+      { label: "Aprobados", data: [gs.hAp, gs.mAp], backgroundColor: COL.ok, borderRadius: { topLeft: 6, topRight: 6 }, borderSkipped: false, maxBarThickness: 48 },
+      { label: "Reprobados", data: [gs.hRp, gs.mRp], backgroundColor: COL.bad, borderRadius: { topLeft: 6, topRight: 6 }, borderSkipped: false, maxBarThickness: 48 }] },
+      options: baseOpts({ scales: { x: ejeX(), y: ejeY() } }) });
+  } },
+  { id: "chRadar", t: "Perfil por asignatura", s: "% de aprobación (hasta 10 asignaturas con más evaluaciones)", h: 270, draw(rs) {
+    const pm = [...agrupar(rs, r => r.materia)].map(([k, l]) => [k, agg(l)]).filter(([, g]) => g.n).sort((a, b) => b[1].n - a[1].n).slice(0, 10);
+    chart("chRadar", { type: "radar", data: { labels: pm.map(([k]) => k.length > 18 ? k.slice(0, 17) + "…" : k), datasets: [{ label: "% aprobación", data: pm.map(([, g]) => g.pa), borderColor: COL.blue, backgroundColor: "rgba(59,99,217,.2)", pointBackgroundColor: COL.blue, borderWidth: 2 }] },
+      options: baseOpts({ scales: { r: { min: 0, max: 100, ticks: { color: COL.muted, backdropColor: "transparent", callback: v => v + "%" }, grid: { color: COL.grid }, angleLines: { color: COL.grid }, pointLabels: { color: COL.ink2, font: { size: 10.5 } } } },
+        plugins: { ...sinLeyenda(), tooltip: { ...baseOpts().plugins.tooltip, callbacks: { label: c => { const g = pm[c.dataIndex][1]; return ` ${pct(c.raw)} (${g.ap} de ${g.n})`; } } } } }) });
+  } },
+  { id: "chBurbuja", t: "Mapa de grupos", s: "Promedio (eje X) contra % de aprobación (eje Y); el tamaño es el número de alumnos", h: 270, wide: true, draw(rs) {
+    const pg = [...agrupar(rs, etqGrupo)].map(([k, l]) => ({ k, g: agg(l), grado: l[0].grado, al: new Set(l.map(x => x.alumnoId)).size })).filter(x => x.g.n);
+    const grados = [...new Set(pg.map(x => x.grado))].sort();
+    chart("chBurbuja", { type: "bubble", data: { datasets: grados.map(gr => ({ label: gr + "° grado", backgroundColor: SERIE[(gr - 1) % SERIE.length] + "b3", borderColor: SERIE[(gr - 1) % SERIE.length], borderWidth: 1.5,
+      data: pg.filter(x => x.grado === gr).map(x => ({ x: +x.g.prom.toFixed(2), y: +x.g.pa.toFixed(1), r: 7 + Math.sqrt(x.al) * 2.2, etq: x.k, al: x.al, g: x.g })) })) },
+      options: baseOpts({ scales: { x: { title: { display: true, text: "Promedio", color: COL.muted }, grid: { color: COL.grid }, ticks: { color: COL.muted } }, y: { min: Math.max(0, Math.floor((Math.min(...pg.map(x => x.g.pa)) - 8) / 10) * 10), max: 105, title: { display: true, text: "% aprobación", color: COL.muted }, grid: { color: COL.grid }, ticks: { color: COL.muted, callback: v => v <= 100 ? v + "%" : "" } } },
+        plugins: { ...baseOpts().plugins, tooltip: { ...baseOpts().plugins.tooltip, callbacks: { label: c => { const d = c.raw; return ` ${d.etq}: promedio ${f1(d.g.prom)} · ${pct(d.g.pa)} aprobados · ${d.al} alumnos`; } } } } }) });
+  } },
+  { id: "chMat", t: "Reprobación por asignatura", s: "% de evaluaciones reprobadas, de mayor a menor", box: "bxMat", draw(rs) {
+    const pm = [...agrupar(rs, r => r.materia)].map(([k, l]) => [k, agg(l)]).filter(([, g]) => g.n).sort((a, b) => b[1].pr - a[1].pr);
+    barrasH("chMat", "bxMat", pm.map(([k]) => k), pm.map(([, g]) => g.pr), COL.bad, c => { const g = pm[c.dataIndex][1]; return ` ${pct(c.raw)} reprobados (${g.rp} de ${g.n})`; });
+  } },
+  { id: "chDist", t: "Distribución de calificaciones", s: "Número de evaluaciones por calificación", h: 240, draw(rs) {
+    const ev = rs.filter(r => r.cal != null), bins = ["5 o menos", "6", "7", "8", "9", "10"];
+    const cnt = [ev.filter(r => r.cal < 6).length, ...[6, 7, 8, 9].map(v => ev.filter(r => r.cal >= v && r.cal < v + 1).length), ev.filter(r => r.cal >= 10).length];
+    chart("chDist", { type: "bar", data: { labels: bins, datasets: [{ label: "Evaluaciones", data: cnt, backgroundColor: ["#e5484d", "#f5a524", "#9bcf53", "#3bb98a", "#0f9d8c", "#3b63d9"], borderRadius: { topLeft: 6, topRight: 6 }, borderSkipped: false, maxBarThickness: 50 }] },
+      options: baseOpts({ plugins: sinLeyenda(), scales: { x: ejeX(), y: ejeY() } }) });
+  } },
+  { id: "chProf", t: "Aprobación por profesor", s: "% de evaluaciones aprobadas", box: "bxProf", noDoc: true, draw(rs) {
+    const pp = [...agrupar(rs, r => r.docenteId)].map(([k, l]) => [k, agg(l)]).filter(([, g]) => g.n).sort((a, b) => b[1].pa - a[1].pa);
+    barrasH("chProf", "bxProf", pp.map(([k]) => nombreDocente(k)), pp.map(([, g]) => g.pa), COL.blue, c => { const g = pp[c.dataIndex][1]; return ` ${pct(c.raw)} aprobados (${g.ap} de ${g.n})`; });
+  } },
+  { id: "chCond", t: "Conducta registrada", s: "Buena (B), Regular (R) y Mala (M)", h: 240, draw(rs) {
+    const cc = { B: 0, R: 0, M: 0 }; for (const r of rs) for (const v0 of r.cond) { const v = normCond(v0); cc[v] = (cc[v] || 0) + 1; }
+    const tot = cc.B + cc.R + cc.M;
+    chart("chCond", { type: "doughnut", data: { labels: ["Buena", "Regular", "Mala"], datasets: [{ data: [cc.B, cc.R, cc.M], backgroundColor: [COL.ok, COL.warn, COL.bad], borderWidth: 3, borderColor: "#fff", hoverOffset: 8 }] },
+      options: baseOpts({ cutout: "55%", plugins: { ...baseOpts().plugins, tooltip: { ...baseOpts().plugins.tooltip, callbacks: { label: c => ` ${c.label}: ${c.raw} (${tot ? pct(c.raw / tot * 100) : "—"})` } } } }) });
+  } },
+  { id: "chCondGr", t: "Conducta por grupo", s: "Registros de conducta Buena, Regular y Mala en cada grupo", h: 260, wide: true, draw(rs) {
+    const pg = [...agrupar(rs, etqGrupo)].sort((a, b) => a[0].localeCompare(b[0]));
+    const cuenta = (l, c) => l.reduce((n, r) => n + r.cond.filter(v => normCond(v) === c).length, 0);
+    chart("chCondGr", { type: "bar", data: { labels: pg.map(([k]) => k), datasets: [["B", "Buena", COL.ok], ["R", "Regular", COL.warn], ["M", "Mala", COL.bad]].map(([c, n, col]) => ({ label: n, data: pg.map(([, l]) => cuenta(l, c)), backgroundColor: col, maxBarThickness: 34 })) },
+      options: baseOpts({ scales: { x: { ...ejeX(), stacked: true }, y: ejeY({ stacked: true }) } }) });
+  } },
+  { id: "chFal", t: "Inasistencias por grupo", s: "Total de faltas registradas", h: 240, draw(rs) {
+    const pf = [...agrupar(rs, etqGrupo)].sort((a, b) => a[0].localeCompare(b[0]));
+    chart("chFal", { type: "bar", data: { labels: pf.map(([k]) => k), datasets: [{ label: "Faltas", data: pf.map(([, l]) => sum(l.map(r => r.ina || 0))), backgroundColor: COL.sky, borderRadius: { topLeft: 6, topRight: 6 }, borderSkipped: false, maxBarThickness: 30 }] },
+      options: baseOpts({ plugins: sinLeyenda(), scales: { x: ejeX(), y: ejeY() } }) });
+  } }
+];
+const chartCard = c => `<div class="card chart-card${c.wide ? " wide" : ""}" data-zoom="${c.id}" title="Clic para ampliar"><div class="cc-h"><div><h3>${c.t}</h3><p>${c.s}</p></div><span class="zoom-ic no-print" aria-hidden="true">⤢</span></div><div class="chart-box" ${c.box ? `id="${c.box}"` : `style="height:${c.h}px"`}><canvas id="${c.id}"></canvas></div></div>`;
 function dibujarGraficas(rs, F, lockDoc) {
   if (!window.Chart) { toast("No se pudo cargar la librería de gráficas (revisa tu conexión).", "err"); return; }
   Chart.defaults.font.family = '"Plus Jakarta Sans", system-ui, sans-serif';
   Chart.defaults.color = COL.ink2;
-  // por grado
-  const pg = [...agrupar(rs, r => r.grado)].sort((a, b) => a[0] - b[0]);
-  pctStack("chGrado", pg.map(([k]) => k + "° grado"), pg.map(([, l]) => l), true);
-  // por grupo
-  const pgr = [...agrupar(rs, r => `${r.grado}° ${r.grupo}`)].sort((a, b) => a[0].localeCompare(b[0]));
-  pctStack("chGrupo", pgr.map(([k]) => k), pgr.map(([, l]) => l), false);
-  // por sexo
-  const gs = agg(rs);
-  chart("chSexo", {
-    type: "bar",
-    data: { labels: ["Hombres", "Mujeres"], datasets: [
-      { label: "Aprobados", data: [gs.hAp, gs.mAp], backgroundColor: COL.ok, borderRadius: { topLeft: 4, topRight: 4 }, borderSkipped: false, maxBarThickness: 44 },
-      { label: "Reprobados", data: [gs.hRp, gs.mRp], backgroundColor: COL.bad, borderRadius: { topLeft: 4, topRight: 4 }, borderSkipped: false, maxBarThickness: 44 }
-    ] },
-    options: baseOpts({ scales: { x: { grid: { display: false } }, y: { beginAtZero: true, grid: { color: COL.grid }, border: { display: false }, ticks: { color: COL.muted, precision: 0 } } } })
-  });
-  // por materia (% reprobados)
-  const pm = [...agrupar(rs, r => r.materia)].map(([k, l]) => [k, agg(l)]).filter(([, g]) => g.n).sort((a, b) => b[1].pr - a[1].pr);
-  barrasH("chMat", "bxMat", pm.map(([k]) => k), pm.map(([, g]) => g.pr), COL.bad, c => { const g = pm[c.dataIndex][1]; return ` ${pct(c.raw)} reprobados (${g.rp} de ${g.n})`; });
-  // distribución
-  const ev = rs.filter(r => r.cal != null);
-  const bins = ["5 o menos", "6", "7", "8", "9", "10"];
-  const cnt = [ev.filter(r => r.cal < 6).length, ...[6, 7, 8, 9].map(v => ev.filter(r => r.cal >= v && r.cal < v + 1).length), ev.filter(r => r.cal >= 10).length];
-  chart("chDist", {
-    type: "bar",
-    data: { labels: bins, datasets: [{ label: "Evaluaciones", data: cnt, backgroundColor: bins.map((_, i) => i === 0 ? COL.bad : COL.ok), borderRadius: { topLeft: 4, topRight: 4 }, borderSkipped: false, maxBarThickness: 46 }] },
-    options: baseOpts({ plugins: { ...baseOpts().plugins, legend: { display: false } }, scales: { x: { grid: { display: false } }, y: { beginAtZero: true, grid: { color: COL.grid }, border: { display: false }, ticks: { color: COL.muted, precision: 0 } } } })
-  });
-  // por profesor
-  if (!lockDoc) {
-    const pp = [...agrupar(rs, r => r.docenteId)].map(([k, l]) => [k, agg(l)]).filter(([, g]) => g.n).sort((a, b) => b[1].pa - a[1].pa);
-    barrasH("chProf", "bxProf", pp.map(([k]) => nombreDocente(k)), pp.map(([, g]) => g.pa), COL.ok, c => { const g = pp[c.dataIndex][1]; return ` ${pct(c.raw)} aprobados (${g.ap} de ${g.n})`; });
-  }
-  // conducta
-  const cc = {}; for (const r of rs) for (const v0 of r.cond) { const v = normCond(v0); cc[v] = (cc[v] || 0) + 1; }
-  const etiqC = [...COND_ORD, ...Object.keys(cc).filter(v => !COND_ORD.includes(v))];
-  chart("chCond", {
-    type: "bar",
-    data: { labels: etiqC, datasets: [{ label: "Registros", data: etiqC.map(v => cc[v] || 0), backgroundColor: etiqC.map(v => v === "R" ? "#eda100" : esCondBaja(v) ? COL.bad : COL.ok), borderRadius: { topLeft: 4, topRight: 4 }, borderSkipped: false, maxBarThickness: 46 }] },
-    options: baseOpts({ plugins: { ...baseOpts().plugins, legend: { display: false } }, scales: { x: { grid: { display: false } }, y: { beginAtZero: true, grid: { color: COL.grid }, border: { display: false }, ticks: { color: COL.muted, precision: 0 } } } })
-  });
-  // faltas por grupo
-  const pf = [...agrupar(rs, r => `${r.grado}° ${r.grupo}`)].sort((a, b) => a[0].localeCompare(b[0]));
-  chart("chFal", {
-    type: "bar",
-    data: { labels: pf.map(([k]) => k), datasets: [{ label: "Faltas", data: pf.map(([, l]) => sum(l.map(r => r.ina || 0))), backgroundColor: COL.ok, borderRadius: { topLeft: 4, topRight: 4 }, borderSkipped: false, maxBarThickness: 26 }] },
-    options: baseOpts({ plugins: { ...baseOpts().plugins, legend: { display: false } }, scales: { x: { grid: { display: false } }, y: { beginAtZero: true, grid: { color: COL.grid }, border: { display: false }, ticks: { color: COL.muted, precision: 0 } } } })
-  });
-  // evolución
-  const ev3 = ["1", "2", "3"].map(t => agg(registros({ ...F, T: t }, lockDoc)));
-  chart("chEvol", {
-    type: "bar",
-    data: { labels: ["1er trimestre", "2o trimestre", "3er trimestre"], datasets: [{ label: "% aprobación", data: ev3.map(g => g.pa ?? 0), backgroundColor: COL.ok, borderRadius: { topLeft: 4, topRight: 4 }, borderSkipped: false, maxBarThickness: 56 }] },
-    options: baseOpts({
-      plugins: { ...baseOpts().plugins, legend: { display: false }, tooltip: { ...baseOpts().plugins.tooltip, callbacks: { label: c => { const g = ev3[c.dataIndex]; return g.n ? ` ${pct(g.pa)} aprobados (${g.ap} de ${g.n}) · promedio ${f1(g.prom)}` : " Sin capturas"; } } } },
-      scales: { x: { grid: { display: false } }, y: { min: 0, max: 100, grid: { color: COL.grid }, border: { display: false }, ticks: { color: COL.muted, callback: v => v + "%" } } }
-    })
-  });
+  for (const c of CHARTS) if (document.getElementById(c.id)) c.draw(rs, F, lockDoc);
+}
+/* Ampliar una gráfica (para proyectar) */
+function cerrarZoom() { const z = document.getElementById("zoomBox"); if (S.zoomChart) { try { S.zoomChart.destroy(); } catch {} S.zoomChart = null; } if (z) z.hidden = true; document.body.classList.remove("zoom-open"); }
+function ampliarGrafica(id) {
+  const def = S.chartDefs[id], meta = CHARTS.find(c => c.id === id); if (!def || !meta || !window.Chart) return;
+  let z = document.getElementById("zoomBox"); if (!z) { z = document.createElement("div"); z.id = "zoomBox"; z.addEventListener("click", e => { if (e.target === z) cerrarZoom(); }); document.body.appendChild(z); }
+  z.innerHTML = `<div class="zb-card"><div class="zb-h"><div><h2>${meta.t}</h2><p>${esc(meta.s)} · ${esc(S.ctxTxt || "")}</p></div><div class="zb-btns no-print"><button class="btn sm" data-act="zoomPrint">${ICON.print}Imprimir</button><button class="btn sm" data-act="zoomPng">Descargar imagen</button><button class="btn sm" data-act="zoomClose">✕ Cerrar</button></div></div><div class="zb-box"><canvas id="zoomCv"></canvas></div></div>`;
+  z.hidden = false; document.body.classList.add("zoom-open");
+  if (S.zoomChart) S.zoomChart.destroy();
+  const cfg = clonarCfg(def); cfg.options = { ...(cfg.options || {}), animation: { duration: 350 } };
+  S.zoomChart = new Chart(document.getElementById("zoomCv"), cfg);
+}
+document.addEventListener("keydown", e => { if (e.key === "Escape") cerrarZoom(); });
+document.addEventListener("fullscreenchange", () => { if (!document.fullscreenElement) document.body.classList.remove("proyeccion"); });
+/* Mapa de calor: % de reprobación por asignatura y grado */
+function mapaCalorHTML(rs) {
+  const mats = [...new Set(rs.map(r => r.materia))].sort(), grados = [...new Set(rs.map(r => r.grado))].sort();
+  if (!mats.length) return "";
+  const celda = l => { const g = agg(l); if (!g.n) return `<td class="n muted">—</td>`; const a = Math.min(.85, g.pr / 40); return `<td class="n" style="background:rgba(229,72,77,${(a * .85).toFixed(2)});color:${a > .45 ? "#fff" : "#16213f"};font-weight:700" title="${g.rp} reprobados de ${g.n}">${pct(g.pr)}</td>`; };
+  return `<table class="dr hm"><thead><tr><th>Asignatura</th>${grados.map(g => `<th class="n">${g}° grado</th>`).join("")}<th class="n">Todos</th></tr></thead><tbody>${mats.map(m => `<tr><td>${esc(m)}</td>${grados.map(g => celda(rs.filter(r => r.materia === m && r.grado === g))).join("")}${celda(rs.filter(r => r.materia === m))}</tr>`).join("")}</tbody></table>`;
+}
+
+/* =====================================================================
+   FICHA POR PROFESOR (desglose completo de un docente)
+   ===================================================================== */
+S.fd = { docente: "", T: "1" };
+const FICHA_GRAFICAS = ["chDona", "chGrupo", "chEvol", "chRadar", "chDist", "chCond", "chCondGr", "chFal", "chSexo", "chBurbuja"];
+function fichaDatos(doc, T) {
+  const F = { T, grado: "", grupo: "", materia: "", docente: doc, tipo: "", sexo: "", q: "", tab: "resumen" };
+  const rs = registros(F, null);
+  const filas = [...agrupar(rs, r => r.gg + "|" + r.aId)].map(([, l]) => {
+    const g = agg(l), r0 = l[0], cc = { B: 0, R: 0, M: 0 };
+    for (const r of l) for (const v of r.cond) { const k = normCond(v); cc[k] = (cc[k] || 0) + 1; }
+    return { materia: r0.materia, tipo: r0.tipo, gdo: r0.grado, gpo: r0.grupo, al: l.length, g, cc, fal: sum(l.map(x => x.ina || 0)) };
+  }).sort((a, b) => a.gdo - b.gdo || a.gpo.localeCompare(b.gpo) || a.materia.localeCompare(b.materia));
+  return { F, rs, filas };
+}
+function vFicha(main) {
+  const docs = [...new Set(Object.values(S.asig).map(a => a.docenteId))].filter(Boolean).sort((a, b) => nombreDocente(a).localeCompare(nombreDocente(b)));
+  if (!docs.length) { main.innerHTML = `<div class="card empty"><b>Aún no hay docentes con asignaciones.</b></div>`; return; }
+  if (!docs.includes(S.fd.docente)) S.fd.docente = docs[0];
+  const doc = S.fd.docente, T = S.fd.T, { F, rs, filas } = fichaDatos(doc, T), g = agg(rs);
+  S.ctxTxt = `Profr. ${nombreDocente(doc)} · ${nomT(T)}`;
+  const alumnos = new Map(rs.map(r => [r.alumnoId, 1])), enR = new Set(rs.filter(r => r.cal != null && r.cal < 6).map(r => r.alumnoId)).size;
+  const falT = sum(rs.map(r => r.ina || 0)), cb = new Set(rs.filter(r => r.cond.some(esCondBaja)).map(r => r.alumnoId)).size;
+  const grupos = [...new Set(filas.map(f => `${f.gdo}° ${f.gpo}`))], mats = [...new Set(filas.map(f => f.materia))];
+  const sel = (k, lbl, ops, val) => `<label class="f">${lbl}<select class="in" data-fd="${k}">${ops.map(([v, t]) => `<option value="${esc(v)}" ${val === v ? "selected" : ""}>${esc(t)}</option>`).join("")}</select></label>`;
+  const kp = (l, v, s, tone) => `<div class="card kpi" style="--tone:${tone}"><span class="k-l">${l}</span><span class="k-v num">${v}</span><span class="k-s">${s}</span></div>`;
+  const tabla = tablasStats(rs, F);
+  const cmp = ["1", "2", "3"].map(t => [t, agg(registros({ ...F, T: t }, null))]);
+  let h = `<div class="page-head no-print"><div><h1>Ficha por profesor</h1><p class="muted">Todo el desempeño de un docente: grupos, aprobados, reprobados, conducta y faltas.</p></div>
+    <div class="actions"><button class="btn" data-act="proyectar">Proyectar</button><button class="btn" data-act="repDesdeFicha">Elegir qué imprimir…</button><button class="btn" data-act="fichaXls">${ICON.xls}Excel</button><button class="btn primary" data-act="fichaPrint">${ICON.print}Imprimir ficha</button></div></div>
+    <div class="card filters no-print">
+      ${sel("docente", "Profesor", docs.map(d => [d, nombreDocente(d)]), doc)}
+      ${sel("T", "Periodo", [["1", "1er trimestre"], ["2", "2o trimestre"], ["3", "3er trimestre"], ["F", "Promedio final"]], T)}
+    </div>
+    <div class="ficha-wrap">
+    <div class="dash-hero"><span class="escudo" style="width:62px;height:54px;flex:none"></span><div style="flex:1"><small>${esc(S.cfg.escuela)} · Ciclo ${esc(S.cfg.ciclo)} · ${esc(nomT(T))}</small><h2>${esc(nombreDocente(doc))}</h2>
+      <p>${filas.length ? `Atiende ${grupos.length} grupo${grupos.length === 1 ? "" : "s"} (${grupos.map(esc).join(", ")}) · ${mats.map(esc).join(", ")}` : "Sin concentrados con alumnos."}</p></div>
+      <div class="hero-n">${g.n ? pct(g.pa) : "—"}<small>aprobación</small></div></div>
+    <div class="kpis">
+      ${kp("Grupos / asignaciones", filas.length, `${grupos.length} grupos · ${mats.length} asignatura${mats.length === 1 ? "" : "s"}`, COL.blue)}
+      ${kp("Alumnos", alumnos.size, `${new Set(rs.filter(r => r.sexo === "H").map(r => r.alumnoId)).size} H · ${new Set(rs.filter(r => r.sexo === "M").map(r => r.alumnoId)).size} M`, COL.violet)}
+      ${kp("Aprobados", g.ap, `${pct(g.pa)} · H ${g.hAp} · M ${g.mAp}`, COL.ok)}
+      ${kp("Reprobados", g.rp, `${pct(g.pr)} · H ${g.hRp} · M ${g.mRp}`, COL.bad)}
+      ${kp("Promedio", g.prom == null ? "—" : f1(g.prom), `${g.n} de ${g.total} evaluaciones (${pct(g.cap)})`, COL.sky)}
+      ${kp("Alumnos con reprobadas", enR, alumnos.size ? pct(enR / alumnos.size * 100) + " de sus alumnos" : "—", COL.warn)}
+      ${kp("Inasistencias", falT, "faltas registradas", COL.pink)}
+      ${kp("Conducta regular o mala", cb, "alumnos", COL.navy)}
+    </div>`;
+  if (!rs.length) { main.innerHTML = h + `<div class="card empty"><b>Este docente aún no tiene alumnos registrados.</b></div></div>`; return; }
+  h += `<div class="card pad" style="margin-bottom:14px"><h3 style="margin:0 0 8px">Grupos y asignaturas que atiende</h3><div class="dt-wrap"><table class="dt"><thead><tr><th>Asignatura</th><th>Grupo</th><th class="n">Alumnos</th><th class="n">Evaluados</th><th class="n">Aprob.</th><th class="n">Reprob.</th><th>% Aprobación</th><th class="n">Promedio</th><th class="n">Cond. B</th><th class="n">Cond. R</th><th class="n">Cond. M</th><th class="n">Faltas</th></tr></thead><tbody>${filas.map(f => `<tr><td>${esc(f.materia)}</td><td>${f.gdo}° ${esc(f.gpo)}</td><td class="n">${f.al}</td><td class="n">${f.g.n}</td><td class="n">${f.g.ap}</td><td class="n">${f.g.rp ? `<span class="pill-r">${f.g.rp}</span>` : 0}</td><td><div class="mbar"><div class="bar"><i style="width:${(f.g.pa || 0).toFixed(0)}%;${(f.g.pa ?? 100) < 70 ? "background:var(--bad)" : ""}"></i></div><span class="num small">${f.g.n ? pct(f.g.pa) : "—"}</span></div></td><td class="n">${f.g.prom == null ? "—" : f1(f.g.prom)}</td><td class="n">${f.cc.B}</td><td class="n">${f.cc.R || ""}</td><td class="n" style="${f.cc.M ? "color:var(--bad);font-weight:700" : ""}">${f.cc.M || ""}</td><td class="n">${f.fal}</td></tr>`).join("")}</tbody></table></div></div>
+    <div class="dash-grid">${CHARTS.filter(c => FICHA_GRAFICAS.includes(c.id)).map(chartCard).join("")}</div>
+    <div class="card pad" style="margin-bottom:14px"><h3 style="margin:0 0 8px">Comparativo por trimestre</h3><div class="dt-wrap"><table class="dt"><thead><tr><th>Periodo</th><th class="n">Evaluados</th><th class="n">Aprobados</th><th class="n">Reprobados</th><th class="n">% Aprobación</th><th class="n">Promedio</th></tr></thead><tbody>${cmp.map(([t, x]) => `<tr><td>${esc(nomT(t))}</td><td class="n">${x.n}</td><td class="n">${x.ap}</td><td class="n">${x.rp}</td><td class="n">${x.n ? pct(x.pa) : "—"}</td><td class="n">${x.prom == null ? "—" : f1(x.prom)}</td></tr>`).join("")}</tbody></table></div></div>
+    <div class="card pad" style="margin-bottom:14px"><h3 style="margin:0 0 8px">${esc(tabla.riesgo.titulo)}</h3>${htmlTabla(tabla.riesgo, "riesgo")}</div>
+    <div class="card pad"><h3 style="margin:0 0 8px">${esc(tabla.reprobados.titulo)}</h3>${htmlTabla(tabla.reprobados, "reprobados")}</div>
+    </div>`;
+  main.innerHTML = h;
+  dibujarGraficas(rs, F, doc);
+}
+async function exportarFicha() {
+  if (!window.ExcelJS) { toast("No se cargó la librería de Excel.", "err"); return; }
+  const { doc, T } = { doc: S.fd.docente, T: S.fd.T }, { F, rs, filas } = fichaDatos(doc, T); if (!rs.length) { toast("No hay datos para exportar."); return; }
+  const tabla = tablasStats(rs, F), sub = `${S.cfg.escuela} · Ciclo ${S.cfg.ciclo} · ${nombreDocente(doc)} · ${nomT(T)}`, wb = new ExcelJS.Workbook();
+  hojaTabla(wb, "Grupos", "Grupos y asignaturas de " + nombreDocente(doc), sub,
+    ["Asignatura", "Grupo", "Alumnos", "Evaluados", "Aprobados", "Reprobados", "% Aprob.", "% Reprob.", "Promedio", "Conducta B", "Conducta R", "Conducta M", "Faltas"],
+    filas.map(f => [f.materia, `${f.gdo}° ${f.gpo}`, f.al, f.g.n, f.g.ap, f.g.rp, f.g.pa, f.g.pr, f.g.prom, f.cc.B, f.cc.R, f.cc.M, f.fal]), [6, 7]);
+  hojaTabla(wb, "En riesgo", tabla.riesgo.titulo, sub, tabla.riesgo.head, tabla.riesgo.rows, []);
+  hojaTabla(wb, "Reprobados", tabla.reprobados.titulo, sub, tabla.reprobados.head, tabla.reprobados.rows, []);
+  descargar(new Blob([await wb.xlsx.writeBuffer()], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" }), `Ficha_${nombreDocente(doc).split(" ")[0]}_${T === "F" ? "FINAL" : "T" + T}.xlsx`);
 }
 
 /* =====================================================================
@@ -2018,12 +2155,12 @@ function vDocentes(main) {
 
 /* ---------- Imprimir / Descargar (con vista previa) ---------- */
 const REP_ITEMS = [
-  ["Indicadores", [["kpis", "Indicadores generales"]]],
-  ["Gráficas", [["chGrado", "Aprobación por grado"], ["chGrupo", "Aprobación por grupo"], ["chSexo", "Aprobados y reprobados por sexo"], ["chMat", "Reprobación por asignatura"], ["chProf", "Aprobación por profesor"], ["chDist", "Distribución de calificaciones"], ["chCond", "Conducta registrada"], ["chFal", "Inasistencias por grupo"], ["chEvol", "Evolución por trimestre"]]],
+  ["Indicadores", [["kpis", "Indicadores generales"], ["mapa", "Mapa de calor de reprobación"]]],
+  ["Gráficas", CHARTS.map(c => [c.id, c.t])],
   ["Tablas", [["resumen", "Resumen por grupo y asignatura"], ["grado", "Por grado"], ["grupo", "Por grupo"], ["materia", "Por asignatura"], ["profesor", "Por profesor"], ["riesgo", "Alumnos con asignaturas reprobadas"], ["reprobados", "Alumnos reprobados (detalle)"], ["aprobados", "Alumnos aprobados"], ["faltas", "Inasistencias por alumno"], ["conducta", "Conducta regular o mala"]]]
 ];
 const REP_ETQ = Object.fromEntries(REP_ITEMS.flatMap(([, l]) => l));
-S.rp = { T: "1", grado: "", grupo: "", materia: "", docente: "", sexo: "", tipo: "", q: "", sel: new Set(["kpis", "chGrado", "chGrupo", "grado", "grupo", "profesor"]) };
+S.rp = { T: "1", grado: "", grupo: "", materia: "", docente: "", sexo: "", tipo: "", q: "", sel: new Set(["kpis", "chDona", "chGrado", "chGrupo", "grado", "grupo", "profesor"]) };
 function kpisRep(rs) {
   const g = agg(rs), al = new Map(rs.map(r => [r.alumnoId, r.sexo])), enR = new Set(rs.filter(r => r.cal != null && r.cal < 6).map(r => r.alumnoId)).size;
   const fal = sum(rs.map(r => r.ina || 0)), cb = new Set(rs.filter(r => r.cond.some(esCondBaja)).map(r => r.alumnoId)).size;
@@ -2038,7 +2175,8 @@ function repDoc(rs, F) {
   let h = `<div class="rep-hd"><span class="escudo" style="width:54px;height:48px;flex:none"></span><div><b>${esc(S.cfg.escuela)}</b><br>Reporte de aprovechamiento · Ciclo escolar ${esc(S.cfg.ciclo)}<br><span>${esc(textoFiltros(F, null))}</span><br><small>Generado el ${new Date().toLocaleString("es-MX")}</small></div></div>`;
   if (sel.has("kpis")) h += kpisRep(rs);
   const gs = REP_ITEMS[1][1].filter(([k]) => sel.has(k));
-  if (gs.length) h += `<div class="rep-charts">${gs.map(([k, t]) => `<div class="rep-ch" ${["chGrupo", "chMat", "chProf"].includes(k) && gs.length > 1 ? 'style="grid-column:1/-1"' : ""}><h4>${t}</h4><div class="chart-box" ${k === "chMat" ? 'id="bxMat"' : k === "chProf" ? 'id="bxProf"' : 'style="height:200px"'}><canvas id="${k}"></canvas></div></div>`).join("")}</div>`;
+  if (gs.length) h += `<div class="rep-charts">${gs.map(([k, t]) => { const m = CHARTS.find(c => c.id === k) || {}; return `<div class="rep-ch" ${(m.wide || m.box) && gs.length > 1 ? 'style="grid-column:1/-1"' : ""}><h4>${t}</h4><div class="chart-box" ${m.box ? `id="${m.box}"` : `style="height:${Math.min(m.h || 200, 230)}px"`}><canvas id="${k}"></canvas></div></div>`; }).join("")}</div>`;
+  if (sel.has("mapa")) h += `<section class="rep-sec"><h3>Mapa de calor: % de reprobación por asignatura y grado</h3>${mapaCalorHTML(rs)}</section>`;
   for (const [k] of REP_ITEMS[2][1]) if (sel.has(k)) h += `<section class="rep-sec"><h3>${esc(tablas[k].titulo)}</h3>${htmlTabla(tablas[k], k)}</section>`;
   return h;
 }
@@ -3164,7 +3302,7 @@ async function exportarAlumnos() {
 /* =====================================================================
    EVENTOS
    ===================================================================== */
-const VISTAS = { historial: vHistorial, informe: vInforme, grupos: vGrupos, inicio: vInicio, captura: vCaptura, stats: m => vStats(m, null), misstats: m => vStats(m, S.perfil.docenteId), avance: vAvance, seguimiento: vSeguimiento, docentes: vDocentes, imprimir: vImprimir, secre: vSecre, perfil: vPerfil, admin: vAdmin };
+const VISTAS = { historial: vHistorial, informe: vInforme, grupos: vGrupos, inicio: vInicio, captura: vCaptura, stats: m => vStats(m, null), misstats: m => vStats(m, S.perfil.docenteId), avance: vAvance, ficha: vFicha, seguimiento: vSeguimiento, docentes: vDocentes, imprimir: vImprimir, secre: vSecre, perfil: vPerfil, admin: vAdmin };
 
 document.addEventListener("click", async ev => {
   const it2 = ev.target.closest("[data-inf-t],[data-inf-turno]");
@@ -3173,6 +3311,10 @@ document.addEventListener("click", async ev => {
   if (gg2) { S.gf.grado = +gg2.dataset.gfgrado; S.gf.grupos = []; render(); return; }
   const goEl = ev.target.closest("[data-go]");
   if (goEl) { ev.preventDefault(); const [v, ...r] = goEl.dataset.go.split("/"); cerrarDialogo(); go(v, r.join("/")); return; }
+  const zc = ev.target.closest("[data-zoom]");
+  if (zc && !ev.target.closest("a,button,select,input,label")) { ampliarGrafica(zc.dataset.zoom); return; }
+  const fi = ev.target.closest("[data-ficha]");
+  if (fi) { S.fd.docente = fi.dataset.ficha; S.fd.T = (S.cur?.view === "misstats" ? S.fm : S.f).T === "F" ? "F" : (S.f.T || "1"); location.hash = "#/ficha"; return; }
   const kp = ev.target.closest("[data-kpi]");
   if (kp) { const F = S.cur?.view === "misstats" ? S.fm : S.f; F.tab = kp.dataset.kpi; render(); setTimeout(() => $("#detalle")?.scrollIntoView({ behavior: "smooth", block: "start" }), 60); return; }
   const dr = ev.target.closest("[data-drill]");
@@ -3199,6 +3341,17 @@ document.addEventListener("click", async ev => {
         if (d.all && !await confirmarSimple(`¿Bloquear el ${NOMT[t]} de ${ids.length} concentrados? Los docentes ya no podrán modificarlo hasta que lo desbloquees.`, "Bloquear a todos")) break;
         await bloquear(ids, [t], "(bloqueo general)");
         toast(ids.length === 1 ? `${NOMT[t]} bloqueado.` : `${NOMT[t]} bloqueado en ${ids.length} concentrados.`, "ok"); break; }
+      case "zoomClose": cerrarZoom(); break;
+      case "zoomPng": { const cv = document.getElementById("zoomCv"); if (!cv) break; const c2 = document.createElement("canvas"); c2.width = cv.width; c2.height = cv.height; const x = c2.getContext("2d"); x.fillStyle = "#fff"; x.fillRect(0, 0, c2.width, c2.height); x.drawImage(cv, 0, 0); const a = document.createElement("a"); a.href = c2.toDataURL("image/png"); a.download = "grafica_" + (S.zoomChart?.canvas?.id || "") + ".png"; a.click(); break; }
+      case "zoomPrint": { const c = document.body.classList; $("#pgsize").textContent = "@page{size:letter landscape;margin:0}@media print{#app{padding:0}}"; c.add("imp-zoom"); window.print(); setTimeout(() => c.remove("imp-zoom"), 500); break; }
+      case "proyectar": {
+        const on = !document.body.classList.contains("proyeccion"); document.body.classList.toggle("proyeccion", on);
+        if (on) { try { await document.documentElement.requestFullscreen?.(); } catch {} } else if (document.fullscreenElement) { try { await document.exitFullscreen(); } catch {} }
+        setTimeout(() => window.dispatchEvent(new Event("resize")), 250); break; }
+      case "fichaPrint": { const c = document.body.classList; $("#pgsize").textContent = "@page{size:letter;margin:0}@media print{#app{padding:10mm}}"; c.add("imp-ficha"); window.print(); setTimeout(() => c.remove("imp-ficha"), 500); break; }
+      case "fichaXls": b.disabled = true; await exportarFicha(); b.disabled = false; break;
+      case "repDesdeFicha": Object.assign(S.rp, { docente: S.fd.docente, T: S.fd.T, grado: "", grupo: "", materia: "", sexo: "", tipo: "" }); location.hash = "#/imprimir"; break;
+      case "repDesdeStats": { const F = S.f; Object.assign(S.rp, { docente: F.docente || "", T: F.T, grado: F.grado || "", grupo: F.grupo || "", materia: F.materia || "", sexo: F.sexo || "", tipo: F.tipo || "" }); location.hash = "#/imprimir"; break; }
       case "dcLimpiar": Object.assign(S.dc, { docente: "", grado: "", grupo: "", materia: "", tipo: "" }); S.dc.sel.clear(); render(); break;
       case "dcXls": {
         const lista = Object.entries(S.asig).filter(([, a]) => asigCoincide(a, S.dc)).map(([i]) => i), ids = S.dc.sel.size ? lista.filter(i => S.dc.sel.has(i)) : lista;
@@ -3349,6 +3502,7 @@ document.addEventListener("change", async ev => {
     if (d.filtro) { const F = S.cur?.view === "misstats" ? S.fm : S.f; F[d.filtro] = el.value; render(); return; }
     if (d.act === "admvo") { registrar(d.a, { campo: "admvo", antes: S.cfg.secretarias[admvoLetra(S.asig[d.a])], despues: S.cfg.secretarias[el.value] }); await update(ref(db, "asignaciones/" + d.a), { admvo: el.value }); toast("Secretaría actualizada.", "ok"); return; }
     if (d.admf) { S[d.admf] = el.value; render(); return; }
+    if (d.fd) { S.fd[d.fd] = el.value; render(); return; }
     if (d.seg) { S.seg[d.seg] = el.value; render(); return; }
     if (d.segperm) { await update(ref(db, "config/seguimiento"), { [d.segperm]: el.checked ? true : null }); toast(el.checked ? "Habilitado." : "Deshabilitado.", "ok"); return; }
     if (d.segf) { await update(ref(db, "config/segFirmas"), { [d.segf]: el.value.trim().toUpperCase() }); toast("Guardado.", "ok"); return; }

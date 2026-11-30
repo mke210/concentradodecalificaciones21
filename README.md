@@ -105,3 +105,10 @@ Formato «Seguimiento de la práctica docente» (copia del formato impreso) con 
 - El rol **director** (dirección y subdirección) ahora puede, igual que el administrador: abrir el concentrado de cualquier docente y **modificar calificaciones** aunque el trimestre esté bloqueado, **desbloquear** y **bloquear** (por concentrado, por docente o en general), y descargar. Queda registrado en el historial. Requiere republicar `database.rules.json`.
 - **Avance de captura**: botones «Desbloquear N° a todos» y «Bloquear N° a todos» (con confirmación), además de Desbloquear/Bloquear por docente y por concentrado.
 - Al salir de un concentrado o de una lista, la pantalla regresa **al mismo punto donde estabas** (y el detalle de docentes que habías abierto sigue abierto); «Volver» regresa a la pantalla de origen (Avance o Docentes y concentrados).
+
+## Panel de estadísticas y Ficha por profesor
+- **Estadísticas**: banner con % de aprobación, tarjetas de indicadores de colores y 13 gráficas de distintos tipos (dona, barras apiladas, líneas, radar, burbujas, histograma, caja por asignatura/profesor, conducta B/R/M) más un mapa de calor de reprobación.
+- **Clic en cualquier gráfica** para ampliarla (Esc para cerrar); desde la ampliación: Imprimir o Descargar imagen.
+- **Proyectar**: pantalla completa pensada para mostrar la información a otros maestros (Esc para salir).
+- **Elegir qué imprimir…**: abre Imprimir / Descargar con los filtros actuales para marcar las gráficas y tablas que se quieren imprimir.
+- **Ficha por profesor** (administrador y dirección): elegir maestro y periodo; muestra grupos y asignaturas que atiende, aprobados, reprobados, conducta B/R/M por grupo, faltas, comparativo por trimestre, alumnos en riesgo y reprobados, con gráficas. Se imprime o se baja a Excel. También se abre dando clic a un profesor en la tabla "Por profesor" de Estadísticas.
