@@ -580,6 +580,7 @@ function descargar(blob, nombre) {
   setTimeout(() => URL.revokeObjectURL(u), 4000);
 }
 const ICON = {
+  lock: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>',
   unlock: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 7.5-2"/></svg>',
   book: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5V5a2 2 0 0 1 2-2h14v16H6.5A2.5 2.5 0 0 0 4 21.5"/><path d="M8 7h8M8 11h6"/></svg>',
   chart: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>',
@@ -610,7 +611,8 @@ const tituloAsig = a => `${a.grado}° "${etiquetaGrupos(a)}"`;
 const ordenAsig = ([, a], [, b]) => (a.grado - b.grado) || a.grupos.localeCompare(b.grupos) || a.materia.localeCompare(b.materia);
 const misAsignaciones = () => Object.entries(S.asig).filter(([, a]) => S.perfil?.docenteId && a.docenteId === S.perfil.docenteId).sort(ordenAsig);
 const esAdmin = () => S.perfil?.rol === "admin";
-const puedeEditar = aId => esAdmin() || (S.asig[aId] && S.asig[aId].docenteId === S.perfil?.docenteId);
+const esDirectivo = () => ["admin", "director"].includes(S.perfil?.rol);
+const puedeEditar = aId => esDirectivo() || (S.asig[aId] && S.asig[aId].docenteId === S.perfil?.docenteId);
 
 function secciones(aId) {
   const a = S.asig[aId]; if (!a) return [];
@@ -853,7 +855,11 @@ function render(fromData = false) {
   $("#btnUpd").hidden = true;
   destruirGraficas();
   const main = $("#main");
-  const scroll = S.cur && S.cur.view === v && S.cur.arg === arg ? window.scrollY : 0;
+  S.scrollMem ||= {};
+  const llave = (vv, aa) => vv + "/" + (aa ?? "");
+  const mismo = S.cur && S.cur.view === v && S.cur.arg === arg;
+  if (S.cur && !mismo) { S.scrollMem[llave(S.cur.view, S.cur.arg)] = S.lastY || 0; if (v === "captura" && S.cur.view !== "captura") S.volverA = S.cur.view; }
+  const scroll = mismo ? window.scrollY : (S.scrollMem[llave(v, arg)] || 0);
   S.cur = { view: v, arg };
   VISTAS[v](main, arg);
   if (v === "captura") S.cur.firma = capturaFirma(arg);
@@ -861,7 +867,7 @@ function render(fromData = false) {
 }
 function medirTop() { const t = $(".top"); if (t) document.documentElement.style.setProperty("--toph", t.offsetHeight + "px"); }
 window.addEventListener("resize", medirTop);
-window.addEventListener("scroll", () => { const tb = $(".toolbar"); if (tb) tb.classList.toggle("pegada", tb.getBoundingClientRect().top <= ($(".top")?.offsetHeight || 56) + 1 && window.scrollY > 150); }, { passive: true });
+window.addEventListener("scroll", () => { S.lastY = window.scrollY; const tb = $(".toolbar"); if (tb) tb.classList.toggle("pegada", tb.getBoundingClientRect().top <= ($(".top")?.offsetHeight || 56) + 1 && window.scrollY > 150); }, { passive: true });
 function renderTop() {
   const p = S.perfil;
   $("#topRol").textContent = ROLES[p.rol] + (p.rol === "admin" && p.esProfesor ? " · Docente" : "") + (p.rol === "secretaria" && p.letra ? ` · Grupos ${p.letra}` : "");
@@ -1421,7 +1427,7 @@ function vCaptura(main, aId) {
   const T = +S.capT, secs = secciones(aId), total = sum(secs.map(s => s.alumnos.length)), cfg = S.cfg;
   const opAdm = LETRAS.map(l => `<option value="${l}" ${admvoLetra(a) === l ? "selected" : ""}>${l} · ${esc(cfg.secretarias[l])}</option>`).join("");
   let h = `<div class="no-print">
-  <button class="btn ghost sm back" data-go="${S.perfil.docenteId === a.docenteId ? "inicio" : "avance"}">← Volver</button>
+  <button class="btn ghost sm back" data-go="${S.perfil.docenteId === a.docenteId ? "inicio" : (S.volverA || "avance")}">← Volver</button>
   <div class="page-head"><div>
     <h1>${esc(a.materia)} · ${esc(tituloAsig(a))}</h1>
     <div class="meta"><span class="badge ${a.tipo}">${a.tipo === "taller" ? "Taller" : "Asignatura"}</span>
@@ -1433,7 +1439,7 @@ function vCaptura(main, aId) {
     <span class="tb-tit">${esc(a.materia)} · ${esc(tituloAsig(a))}</span>
     <span class="small" style="font-weight:700;color:var(--ink-2)">Trimestre:</span>
     <div class="seg" role="tablist">${[1, 2, 3].map(k => `<button data-act="capT" data-t="${k}" class="${T === k ? "on" : ""}" title="${bloqueado(aId, k) ? "Bloqueado" : ""}">${NOMT[k]}${bloqueado(aId, k) ? " 🔒" : ""}</button>`).join("")}</div>
-    ${esAdmin() ? [1, 2, 3].filter(k => bloqueado(aId, k)).map(k => `<button class="btn sm" data-act="desbloquear" data-a="${aId}" data-t="${k}" title="Permite al docente volver a modificar este trimestre">🔓 Desbloquear ${k}°</button>`).join("") : ""}
+    ${esDirectivo() ? [1, 2, 3].filter(k => bloqueado(aId, k)).map(k => `<button class="btn sm" data-act="desbloquear" data-a="${aId}" data-t="${k}" title="Permite al docente volver a modificar este trimestre">🔓 Desbloquear ${k}°</button>`).join("") : ""}
     <div class="sp"></div>
     <button class="btn sm" data-act="alumnos" data-a="${aId}">${ICON.users}Mi lista de alumnos</button>
     <button class="btn sm" data-act="llenar" data-a="${aId}" title="Pone 0 inasistencias y conducta B a quien no tenga dato; si ya está lleno, los quita">${estadoRelleno(aId).lleno ? "Quitar 0 / B" : "Rellenar 0 / B"}</button>
@@ -1443,7 +1449,7 @@ function vCaptura(main, aId) {
     <button class="btn sm" data-act="xls" data-ids="${aId}" data-modo="T">${ICON.xls}Excel ${NOMT[T]}</button>
     <button class="btn sm primary" data-act="print">${ICON.print}Imprimir ${NOMT[T]}</button>
   </div>
-  <div class="hint no-print">${bloqueado(aId, T) ? `<b>🔒 El ${NOMT[T]} está bloqueado:</b> ${esAdmin() ? "como administrador puedes corregir las calificaciones capturadas." : "las calificaciones ya capturadas no se pueden modificar (solo puedes llenar casillas vacías). Si hay un error, pide al administrador que lo corrija."}<br>` : (T > 1 && esMia(aId) && [1, 2, 3].some(t => t < T && !bloqueado(aId, t)) ? `<b>Aviso:</b> al capturar la primera calificación del ${NOMT[T]}, los trimestres anteriores quedarán bloqueados.<br>` : "")}Capturando el <b>${NOMT[T]}</b>${T === 3 ? " y el promedio final" : ""}. Solo números enteros. Antes de imprimir o descargar se te pedirá revisar: al hacerlo, lo capturado se bloquea.
+  <div class="hint no-print">${bloqueado(aId, T) ? `<b>🔒 El ${NOMT[T]} está bloqueado:</b> ${esDirectivo() ? "como administrador puedes corregir las calificaciones capturadas." : "las calificaciones ya capturadas no se pueden modificar (solo puedes llenar casillas vacías). Si hay un error, pide al administrador que lo corrija."}<br>` : (T > 1 && esMia(aId) && [1, 2, 3].some(t => t < T && !bloqueado(aId, t)) ? `<b>Aviso:</b> al capturar la primera calificación del ${NOMT[T]}, los trimestres anteriores quedarán bloqueados.<br>` : "")}Capturando el <b>${NOMT[T]}</b>${T === 3 ? " y el promedio final" : ""}. Solo números enteros. Antes de imprimir o descargar se te pedirá revisar: al hacerlo, lo capturado se bloquea.
     ${T < 3 ? `<b>ER</b> se habilita cuando la calificación es menor a 6. Si escribes la calificación del examen de recuperación, esa es la que cuenta (aunque no sea aprobatoria) y la calificación normal queda bloqueada; para corregirla, borra primero el ER.` : "El promedio final es el promedio de los tres trimestres (tomando el ER cuando lo hay) truncado a un decimal, por ejemplo 8.19 → 8.1; aparece cuando están completos."}
     ${!total ? `<br><b>${a.tipo === "taller" ? "Este taller aún no tiene alumnos: usa “Mi lista de alumnos” para elegirlos." : "Este grupo aún no tiene alumnos: usa “Mi lista de alumnos” para agregarlos."}</b>` : ""}</div>`;
   const W = [5, 32, 6, 5, 6, 5, 6, 8, 5, 5, 5, 5, 5, 5];
@@ -1503,10 +1509,10 @@ function refrescarCalculos() {
     if (!off && f.startsWith("er")) off = !(num(d[f]) != null || (num(d["t" + k]) != null && num(d["t" + k]) < 6));
     if (!off && f.startsWith("t") && k < 3 && num(d["er" + k]) != null) { off = true; tach = true; }
     const lk = bloqueado(aId, k) && d[f] != null && d[f] !== "";
-    if (!off && lk && !esAdmin()) off = true;
+    if (!off && lk && !esDirectivo()) off = true;
     if (!puedeEditar(aId)) off = true;
     el.classList.toggle("lock", lk);
-    el.title = lk ? (esAdmin() ? "Trimestre bloqueado (como administrador puedes corregirlo)" : "Trimestre bloqueado") : "";
+    el.title = lk ? (esDirectivo() ? "Trimestre bloqueado (como administrador puedes corregirlo)" : "Trimestre bloqueado") : "";
     if (el !== document.activeElement) el.disabled = off;
     el.classList.toggle("tachado", tach);
     el.classList.toggle("er-on", f.startsWith("er") && !off && num(d[f]) == null);
@@ -1555,7 +1561,7 @@ async function guardarCelda(el) {
   }
   el.value = fmtVal(val);
   if (anterior === val) { refrescarCalculos(); return; }
-  if (!esAdmin() && bloqueado(aId, triDe(f)) && anterior != null) {
+  if (!esDirectivo() && bloqueado(aId, triDe(f)) && anterior != null) {
     el.value = fmtVal(anterior); refrescarCalculos();
     toast(`El ${NOMT[triDe(f)]} está bloqueado: esta calificación ya no se puede modificar. Pide al administrador que la corrija.`, "err"); return;
   }
@@ -1587,17 +1593,17 @@ async function bloquear(aIds, ts, motivo = "") {
 const confirmarSimple = async (msg, boton) => (await abrirDialogo("Confirmar", `<p>${msg}</p>`, [["Cancelar", "cancel"], [boton, "ok", "primary"]])) === "ok";
 /* Descargar / imprimir concentrados: todos, por grado, por grupo (o por docente) */
 function dlgDescarga(todos) {
-  const base = (todos && esAdmin()) ? Object.entries(S.asig) : misAsignaciones();
+  const base = (todos && esDirectivo()) ? Object.entries(S.asig) : misAsignaciones();
   const grados = [...new Set(base.map(([, a]) => a.grado))].sort(), grupos = [...new Set(base.flatMap(([, a]) => gruposArr(a).map(g => a.grado + g)))].sort();
   const docs = [...new Set(base.map(([, a]) => a.docenteId))].sort((x, y) => nombreDocente(x).localeCompare(nombreDocente(y)));
   const radio = (v, t, extra = "") => `<label class="row" style="gap:8px;margin:6px 0"><input type="radio" name="dsAl" value="${v}" ${v === "todos" ? "checked" : ""}> <span>${t}</span> ${extra}</label>`;
-  abrirDialogo(todos && esAdmin() ? "Descargar / imprimir concentrados" : "Descargar mis concentrados", `
+  abrirDialogo(todos && esDirectivo() ? "Descargar / imprimir concentrados" : "Descargar mis concentrados", `
     <p class="small muted">Se descarga un Excel con una hoja por grupo, listo para imprimir (carta u oficio, una página por hoja).</p>
     <h4 style="margin:10px 0 2px">¿Cuáles?</h4>
     ${radio("todos", "Todos", `<span class="small muted" id="dsN0"></span>`)}
     ${radio("grado", "Por grado", `<select class="in" id="dsGrado" style="width:auto">${grados.map(g => `<option value="${g}">${g}°</option>`).join("")}</select>`)}
     ${radio("grupo", "Por grupo", `<select class="in" id="dsGrupo" style="width:auto">${grupos.map(g => `<option value="${g}">${g[0]}° ${g[1]}</option>`).join("")}</select>`)}
-    ${todos && esAdmin() ? radio("docente", "Por docente", `<select class="in" id="dsDoc" style="max-width:240px">${docs.map(d => `<option value="${esc(d)}">${esc(nombreDocente(d))}</option>`).join("")}</select>`) : ""}
+    ${todos && esDirectivo() ? radio("docente", "Por docente", `<select class="in" id="dsDoc" style="max-width:240px">${docs.map(d => `<option value="${esc(d)}">${esc(nombreDocente(d))}</option>`).join("")}</select>`) : ""}
     <h4 style="margin:14px 0 2px">¿Qué trae?</h4>
     <label class="row" style="gap:8px;margin:6px 0"><input type="radio" name="dsM" value="T" checked> Con calificaciones hasta el <select class="in" id="dsT" style="width:auto">${[1, 2, 3].map(k => `<option value="${k}" ${+S.capT === k ? "selected" : ""}>${NOMT[k]}</option>`).join("")}</select></label>
     <label class="row" style="gap:8px;margin:6px 0"><input type="radio" name="dsM" value="vacio"> Formato vacío (solo nombres)</label>
@@ -1656,7 +1662,7 @@ async function rellenar(aId) {
     registrar(aId, { campo: "masivo", t: +T, detalle: `Rellenar 0 / B en el ${NOMT[T]}: ${n} casillas vacías llenadas con 0 faltas y conducta B` });
     return;
   }
-  if (!esAdmin() && bloqueado(aId, +T)) { toast(`El ${NOMT[T]} está bloqueado: ya no se pueden quitar. Pide al administrador que lo corrija.`, "err"); return; }
+  if (!esDirectivo() && bloqueado(aId, +T)) { toast(`El ${NOMT[T]} está bloqueado: ya no se pueden quitar. Pide al administrador que lo corrija.`, "err"); return; }
   for (const al of als) {
     const c = S.calif[aId]?.[al.id] || {};
     if (c["i" + T] === 0) { upd[`calif/${aId}/${al.id}/i${T}`] = null; n++; }
@@ -2004,7 +2010,7 @@ function vDocentes(main) {
     const p = progresoAsig(id);
     h += `<tr><td><input type="checkbox" data-dcsel="${id}" ${F.sel.has(id) ? "checked" : ""}></td><td>${esc(nombreDocente(a.docenteId))}</td><td>${esc(a.materia)} <span class="badge ${a.tipo}">${a.tipo === "taller" ? "Taller" : "Asig."}</span></td><td>${esc(tituloAsig(a))}</td><td class="n">${p.n}</td>
       ${[1, 2, 3].map(t => `<td><div class="mbar"><div class="bar"><i style="width:${p["p" + t].toFixed(0)}%;${p["p" + t] >= 99.9 ? "" : "background:var(--warn)"}"></i></div><span class="num small">${p["p" + t].toFixed(0)}%${bloqueado(id, t) ? " 🔒" : ""}</span></div></td>`).join("")}
-      <td style="white-space:nowrap">${esAdmin() && bloqueado(id, T) ? `<button class="btn sm" data-act="desbT" data-a="${id}" data-t="${T}">${ICON.unlock}Desbloquear</button> ` : ""}<button class="btn sm" data-go="captura/${id}">Abrir</button> <button class="btn sm" data-act="xls" data-ids="${id}" data-modo="T" data-t="${T}">${ICON.xls}Excel</button></td></tr>`;
+      <td style="white-space:nowrap">${esDirectivo() ? (bloqueado(id, T) ? `<button class="btn sm" data-act="desbT" data-a="${id}" data-t="${T}">${ICON.unlock}Desbloquear</button> ` : `<button class="btn sm" data-act="bloqT" data-a="${id}" data-t="${T}">${ICON.lock}Bloquear</button> `) : ""}<button class="btn sm" data-go="captura/${id}">Abrir</button> <button class="btn sm" data-act="xls" data-ids="${id}" data-modo="T" data-t="${T}">${ICON.xls}Excel</button></td></tr>`;
   }
   if (!lista.length) h += `<tr><td colspan="9" class="muted">No hay concentrados con esos filtros.</td></tr>`;
   main.innerHTML = h + `</tbody></table></div></div>`;
@@ -2226,11 +2232,12 @@ function vAvance(main) {
   });
   const tot = sum(filas.map(f => f.n)), totCap = tot ? sum(filas.map(f => f.c[T] * f.n / 100)) / tot * 100 : 0;
   const completos = filas.filter(f => f.n && f.c[T] >= 99.9).length;
-  const nBloq = Object.keys(S.asig).filter(id => bloqueado(id, +T)).length;
+  const nBloq = Object.keys(S.asig).filter(id => bloqueado(id, +T)).length, nTot = Object.keys(S.asig).length;
   let h = `<div class="page-head"><div><h1>Avance de captura</h1><p class="muted">Qué tanto ha subido cada docente en el trimestre seleccionado</p></div>
     <div class="actions"><div class="seg">${["1", "2", "3"].map(t => `<button data-act="avT" data-t="${t}" class="${T === t ? "on" : ""}">${t}° trimestre</button>`).join("")}</div>
-      ${esAdmin() && nBloq ? `<button class="btn" data-act="desbT" data-all="1" data-t="${T}" title="Abre el ${NOMT[T]} de todos los concentrados bloqueados">${ICON.unlock}Desbloquear ${T}° a todos (${nBloq})</button>` : ""}
-      ${esAdmin() ? `<button class="btn primary" data-act="dlgDescarga" data-all="1">${ICON.xls}Descargar / imprimir…</button>` : ""}<button class="btn" data-act="print">${ICON.print}Imprimir pantalla</button></div></div>
+      ${esDirectivo() && nTot - nBloq ? `<button class="btn" data-act="bloqT" data-all="1" data-t="${T}" title="Bloquea el ${NOMT[T]} de todos los concentrados abiertos">${ICON.lock}Bloquear ${T}° a todos (${nTot - nBloq})</button>` : ""}
+      ${esDirectivo() && nBloq ? `<button class="btn" data-act="desbT" data-all="1" data-t="${T}" title="Abre el ${NOMT[T]} de todos los concentrados bloqueados">${ICON.unlock}Desbloquear ${T}° a todos (${nBloq})</button>` : ""}
+      ${esDirectivo() ? `<button class="btn primary" data-act="dlgDescarga" data-all="1">${ICON.xls}Descargar / imprimir…</button>` : ""}<button class="btn" data-act="print">${ICON.print}Imprimir pantalla</button></div></div>
     <p class="filtros-print"><b>Avance de captura · ${T}° trimestre · ${esc(S.cfg.escuela)}</b></p>
     <div class="kpis">
       <div class="card kpi"><span class="k-l">Avance general</span><span class="k-v num">${pct(totCap)}</span><span class="k-s">${T}° trimestre</span></div>
@@ -2241,10 +2248,10 @@ function vAvance(main) {
   for (const f of filas) {
     h += `<tr><td><b>${esc(nombreDocente(f.d))}</b>${f.sinAl ? `<div class="small" style="color:var(--warn)">${f.sinAl} sin alumnos</div>` : ""}</td><td class="n">${f.ids.length}</td><td class="n">${f.n}</td>
       ${[1, 2, 3].map(t => `<td><div class="mbar"><div class="bar"><i style="width:${f.c[t].toFixed(0)}%;${f.c[t] >= 99.9 ? "" : "background:" + (t == T ? "var(--warn)" : "var(--line-2)")}"></i></div><span class="num small">${f.c[t].toFixed(0)}%</span></div></td>`).join("")}
-      <td class="no-print" style="white-space:nowrap">${esAdmin() && f.ids.some(id => bloqueado(id, +T)) ? `<button class="btn sm" data-act="desbT" data-d="${esc(f.d)}" data-t="${T}" title="Abre el ${NOMT[T]} de todos sus concentrados">${ICON.unlock}Desbloquear ${T}°</button> ` : ""}<button class="btn sm" data-act="toggleAv" data-d="${esc(f.d)}">Detalle</button></td></tr>
-      <tr data-av="${esc(f.d)}" hidden><td colspan="7" style="background:var(--surface-2)">
+      <td class="no-print" style="white-space:nowrap">${esDirectivo() && f.ids.some(id => bloqueado(id, +T)) ? `<button class="btn sm" data-act="desbT" data-d="${esc(f.d)}" data-t="${T}" title="Abre el ${NOMT[T]} de todos sus concentrados">${ICON.unlock}Desbloquear ${T}°</button> ` : ""}<button class="btn sm" data-act="toggleAv" data-d="${esc(f.d)}">Detalle</button></td></tr>
+      <tr data-av="${esc(f.d)}" ${S.avAbiertos?.has(f.d) ? "" : "hidden"}><td colspan="7" style="background:var(--surface-2)">
         <table class="dt"><tbody>${f.prs.map(([id, p]) => { const a = S.asig[id]; return `<tr><td>${esc(a.materia)} · ${esc(tituloAsig(a))} <span class="badge ${a.tipo}">${a.tipo === "taller" ? "Taller" : "Asig."}</span></td><td class="n">${p.n} alumnos</td>${[1, 2, 3].map(t => `<td class="n">${p["p" + t].toFixed(0)}%${bloqueado(id, t) ? " 🔒" : ""}</td>`).join("")}
-          <td class="no-print">${esAdmin() && bloqueado(id, +T) ? `<button class="btn sm" data-act="desbT" data-a="${id}" data-t="${T}" title="Abre el ${NOMT[T]} de este concentrado">${ICON.unlock}Desbloquear</button> ` : ""}<button class="btn sm" data-go="captura/${id}">Abrir</button> <button class="btn sm" data-act="xls" data-ids="${id}" data-modo="T" data-t="${T}">${ICON.xls}Excel ${T}° trim.</button></td></tr>`; }).join("")}</tbody></table>
+          <td class="no-print">${esDirectivo() ? (bloqueado(id, +T) ? `<button class="btn sm" data-act="desbT" data-a="${id}" data-t="${T}" title="Abre el ${NOMT[T]} de este concentrado">${ICON.unlock}Desbloquear</button> ` : `<button class="btn sm" data-act="bloqT" data-a="${id}" data-t="${T}" title="Bloquea el ${NOMT[T]} de este concentrado">${ICON.lock}Bloquear</button> `) : ""}<button class="btn sm" data-go="captura/${id}">Abrir</button> <button class="btn sm" data-act="xls" data-ids="${id}" data-modo="T" data-t="${T}">${ICON.xls}Excel ${T}° trim.</button></td></tr>`; }).join("")}</tbody></table>
       </td></tr>`;
   }
   h += `</tbody></table></div></div>`;
@@ -2968,7 +2975,7 @@ function prepararImportacion(soloAsig) {
           let id = idx.get(claveNombre(al.nombre)) || buscarAlumno(gg, al.nombre);
           if (!id) { id = push(ref(db, "alumnos/" + gg)).key; upd[`alumnos/${gg}/${id}`] = { nombre: al.nombre, sexo: adivinarSexo(al.nombre) }; idx.set(claveNombre(al.nombre), id); nNuevos++; }
           if (a.tipo === "taller") upd[`miembros/${p.destino}/${id}`] = gg;
-          for (const f of ["t1", "er1", "t2", "er2", "t3", "i1", "i2", "i3", "c1", "c2", "c3"]) if (al[f] != null && (esAdmin() || !bloqueado(p.destino, triDe(f)) || S.calif[p.destino]?.[id]?.[f] == null)) { let v = typeof al[f] === "number" ? Math.round(al[f]) : al[f]; const prev = S.calif[p.destino]?.[id]?.[f]; if (String(prev ?? "") !== String(v)) cambios.push([p.destino, id, f, prev ?? "", v]); if (/^(t|er)/.test(f) && typeof v === "number") { if (v < 5) { v = 5; nAj++; } if (v > 10) { v = 10; nAj++; } } upd[`calif/${p.destino}/${id}/${f}`] = v; nCal++; }
+          for (const f of ["t1", "er1", "t2", "er2", "t3", "i1", "i2", "i3", "c1", "c2", "c3"]) if (al[f] != null && (esDirectivo() || !bloqueado(p.destino, triDe(f)) || S.calif[p.destino]?.[id]?.[f] == null)) { let v = typeof al[f] === "number" ? Math.round(al[f]) : al[f]; const prev = S.calif[p.destino]?.[id]?.[f]; if (String(prev ?? "") !== String(v)) cambios.push([p.destino, id, f, prev ?? "", v]); if (/^(t|er)/.test(f) && typeof v === "number") { if (v < 5) { v = 5; nAj++; } if (v > 10) { v = 10; nAj++; } } upd[`calif/${p.destino}/${id}/${f}`] = v; nCal++; }
           nAl++;
         }
       }
@@ -3185,6 +3192,13 @@ document.addEventListener("click", async ev => {
       case "capT": S.capT = d.t; render(); break;
       case "avT": S.avT = d.t; render(); break;
       case "navTog": { try { localStorage.setItem("navMini", navMini() ? "0" : "1"); } catch {} renderNav(S.cur?.view); setTimeout(() => window.dispatchEvent(new Event("resize")), 220); break; }
+      case "bloqT": {
+        const t = +d.t; let ids = d.a ? [d.a] : d.all ? Object.keys(S.asig) : Object.entries(S.asig).filter(([, a]) => a.docenteId === d.d).map(([id]) => id);
+        ids = ids.filter(id => !bloqueado(id, t));
+        if (!ids.length) { toast("Todo está bloqueado en ese trimestre."); break; }
+        if (d.all && !await confirmarSimple(`¿Bloquear el ${NOMT[t]} de ${ids.length} concentrados? Los docentes ya no podrán modificarlo hasta que lo desbloquees.`, "Bloquear a todos")) break;
+        await bloquear(ids, [t], "(bloqueo general)");
+        toast(ids.length === 1 ? `${NOMT[t]} bloqueado.` : `${NOMT[t]} bloqueado en ${ids.length} concentrados.`, "ok"); break; }
       case "dcLimpiar": Object.assign(S.dc, { docente: "", grado: "", grupo: "", materia: "", tipo: "" }); S.dc.sel.clear(); render(); break;
       case "dcXls": {
         const lista = Object.entries(S.asig).filter(([, a]) => asigCoincide(a, S.dc)).map(([i]) => i), ids = S.dc.sel.size ? lista.filter(i => S.dc.sel.has(i)) : lista;
@@ -3239,7 +3253,7 @@ document.addEventListener("click", async ev => {
         sp.replaceWith(inp); inp.focus(); inp.select(); break; }
       case "sexo": { const al = S.alumnos[d.gg]?.[d.al]; registrar(ctxAsig(), { campo: "sexo", al: d.al, alumno: al?.nombre, antes: al?.sexo, despues: al?.sexo === "H" ? "M" : "H" }); await update(ref(db, `alumnos/${d.gg}/${d.al}`), { sexo: al?.sexo === "H" ? "M" : "H" }); break; }
       case "limpiar": { const F = S.cur?.view === "misstats" ? S.fm : S.f; Object.assign(F, { grado: "", grupo: "", materia: "", docente: "", sexo: "", tipo: "", q: "" }); render(); break; }
-      case "toggleAv": { const tr = $(`tr[data-av="${CSS.escape(d.d)}"]`); if (tr) tr.hidden = !tr.hidden; break; }
+      case "toggleAv": { const tr = $(`tr[data-av="${CSS.escape(d.d)}"]`); if (tr) { tr.hidden = !tr.hidden; S.avAbiertos ||= new Set(); tr.hidden ? S.avAbiertos.delete(d.d) : S.avAbiertos.add(d.d); } break; }
       case "admGG": S.admGG = d.gg; render(); break;
       case "radd": {
         const ta = b.closest("div").parentElement.querySelector(`[data-rpaste="${d.gg}"]`);

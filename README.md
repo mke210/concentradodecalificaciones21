@@ -31,7 +31,7 @@ Es un solo archivo (`index.html`) que usa Firebase Authentication y Realtime Dat
 3. **Administración → Secretarías**: escribe el nombre completo de cada secretaría (Víctor = A, Julia = B, Zulma = C, Daza = D, Lafit = E, Ruth = F, Leonor = G, Carmelita = H, Carlos = I). Ese nombre sale en el renglón **ADMVO.**
 4. **Administración → Docentes → Eliminar**: cuando hay cambios de personal, quitas al docente y su acceso. Sus concentrados (con lo capturado) pueden pasar al docente que lo sustituye, o eliminarse.
 5. **Administración → Escuela**: tamaño de hoja del concentrado (Carta por defecto, u Oficio). Cada grupo sale en su propia hoja.
-6. **Administración → Usuarios → Nueva cuenta**: crea las cuentas de las secretarías con el rol *Secretaría* y su letra .
+6. **Administración → Usuarios → Nueva cuenta**: crea las cuentas de las secretarías con el rol *Secretaría* y su letra.
 
 **Orden oficial de las listas (secretarías):** en Administración → Datos, “Cargar orden oficial” recibe un archivo de texto con el orden de las listas impresas (una línea con el grupo, por ejemplo 3A, y debajo los alumnos, uno por renglón). Muestra un resumen por grupo (reconocidos, no encontrados y los que están en la plataforma pero no en la lista) y, al aplicar, todos los concentrados de ese grupo quedan en ese orden. Solo se guarda un número de lugar en cada alumno: las calificaciones no se mueven ni se pierden. Los alumnos que falten en la plataforma no se crean; los que no vienen en la lista quedan al final. El archivo con nombres no debe subirse al repositorio.
 
@@ -100,3 +100,8 @@ powered by elprofe chan
 
 ## Seguimiento de la práctica docente
 Formato «Seguimiento de la práctica docente» (copia del formato impreso) con vista previa, impresión/PDF y Excel (una hoja por turno: matutino = grupos A–F, mixto = G, H, I). Se llena con los datos del concentrado del trimestre elegido (existencia inicial y actual, aprobados, reprobados, porcentajes y promedio); las estrategias se escriben en la vista previa y se guardan en el navegador. Lo ve el administrador y los docentes que él palomee en esa misma pantalla («Quiénes pueden usar esta función»); se guarda en `config/seguimiento` (sin cambios de reglas). Las firmas de quien revisa y autoriza se editan ahí mismo.
+
+## Dirección con permisos de administración de calificaciones
+- El rol **director** (dirección y subdirección) ahora puede, igual que el administrador: abrir el concentrado de cualquier docente y **modificar calificaciones** aunque el trimestre esté bloqueado, **desbloquear** y **bloquear** (por concentrado, por docente o en general), y descargar. Queda registrado en el historial. Requiere republicar `database.rules.json`.
+- **Avance de captura**: botones «Desbloquear N° a todos» y «Bloquear N° a todos» (con confirmación), además de Desbloquear/Bloquear por docente y por concentrado.
+- Al salir de un concentrado o de una lista, la pantalla regresa **al mismo punto donde estabas** (y el detalle de docentes que habías abierto sigue abierto); «Volver» regresa a la pantalla de origen (Avance o Docentes y concentrados).
