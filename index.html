@@ -1054,8 +1054,8 @@ function vInforme(main) {
   const campo = (k, t, ph = "") => `<label class="f">${t}<input class="in" data-rep="${k}" value="${esc(r[k])}" placeholder="${esc(ph)}"></label>`;
   let np = 0;
   let h = `<div class="no-print">
-    <div class="page-head"><div><h1>Informe trimestral</h1><p class="muted">Análisis de aprobados, reprobados y promedio por profesor, asignatura, grado y grupo. Revísalo aquí antes de imprimir o descargarlo en Word.</p></div>
-      <div class="actions"><button class="btn" data-act="infPrint">${ICON.print}Imprimir</button><button class="btn primary" data-act="infWord">${ICON.doc}Descargar Word</button></div></div>
+    <div class="page-head"><div><h1>Informe trimestral</h1><p class="muted">Análisis de aprobados, reprobados y promedio por profesor, asignatura, grado y grupo. Revísalo aquí antes de imprimir o descargarlo en Word o Excel.</p></div>
+      <div class="actions"><button class="btn" data-act="infPrint">${ICON.print}Imprimir</button><button class="btn" data-act="infXls">${ICON.doc}Descargar Excel</button><button class="btn primary" data-act="infWord">${ICON.doc}Descargar Word</button></div></div>
     <div class="card filters">
       <div class="f"><span>Trimestre</span><div class="seg">${["1", "2", "3", "F"].map(k => `<button data-inf-t="${k}" class="${T === k ? "on" : ""}">${k === "F" ? "Final" : NOMT[k]}</button>`).join("")}</div></div>
       <div class="f"><span>Turno</span><div class="seg">${[...turnosEscuela(), "TODOS"].map(k => `<button data-inf-turno="${k}" class="${turno === k ? "on" : ""}">${k === "TODOS" ? "Ambos" : k[0] + k.slice(1).toLowerCase()}</button>`).join("")}</div></div>
@@ -1148,6 +1148,44 @@ async function informeWord() {
   });
   const blob = await Packer.toBlob(doc);
   descargar(blob, `Informe_${T === "F" ? "FINAL" : T + "TRIM"}_${turno}_${S.cfg.ciclo}.docx`);
+}
+
+async function informeExcel() {
+  const r = repCfg(), T = S.rep.T, turno = S.rep.turno, filas = filasInforme(T, turno);
+  const wb = new ExcelJS.Workbook(); wb.creator = "Concentrado de Calificaciones 21";
+  const ws = wb.addWorksheet("Informe", { pageSetup: { paperSize: 1, orientation: "landscape", fitToPage: true, fitToWidth: 1, fitToHeight: 0, horizontalCentered: true, margins: { left: 0.3, right: 0.3, top: 0.4, bottom: 0.4, header: 0, footer: 0 } }, headerFooter: { oddHeader: "", oddFooter: "" } });
+  ws.columns = [5, 30, 24, 7, 7, 12, 12, 12, 12, 12, 12].map(width => ({ width }));
+  const st = (c, o = {}) => { c.font = { name: "Arial", size: o.size || 9, bold: !!o.bold, color: o.color ? { argb: o.color } : undefined }; c.alignment = { horizontal: o.h || "center", vertical: "middle", wrapText: o.wrap ?? true }; if (o.border) c.border = BORDE; if (o.fill) c.fill = o.fill; if (o.fmt) c.numFmt = o.fmt; };
+  const area = (r1, c1, r2, c2, v, o = {}) => { for (let y = r1; y <= r2; y++) for (let x = c1; x <= c2; x++) st(ws.getCell(y, x), o); if (r1 !== r2 || c1 !== c2) ws.mergeCells(r1, c1, r2, c2); if (v !== undefined) ws.getCell(r1, c1).value = v; };
+  area(1, 1, 1, 11, r.l1, { size: 11, bold: true }); area(2, 1, 2, 11, r.l2, { bold: true }); area(3, 1, 3, 11, r.l3, { size: 8, bold: true }); area(4, 1, 4, 11, r.l4, { size: 8, bold: true });
+  ws.getRow(1).height = 22;
+  const alto = 62, EMU = 9525, pos = (col, px) => ({ nativeCol: col, nativeColOff: Math.max(0, Math.round(px)) * EMU, nativeRow: 0, nativeRowOff: 4 * EMU });
+  try { if (r.logo) { const e = await aPng(r.logo, 300); ws.addImage(wb.addImage({ base64: e.url, extension: "png" }), { tl: pos(0, 4), ext: { width: Math.round(alto * e.w / e.h), height: alto }, editAs: "oneCell" }); } } catch {}
+  try { const e = await aPng(urlEscudo(), 300), w = Math.round(alto * e.w / e.h); ws.addImage(wb.addImage({ base64: e.url, extension: "png" }), { tl: pos(10, 12 * 7 - w - 4), ext: { width: w, height: alto }, editAs: "oneCell" }); } catch {}
+  for (let i = 2; i <= 4; i++) ws.getRow(i).height = 15; ws.getRow(4).height = 25;
+  area(5, 1, 5, 11, `${r.escuela} ${tituloTurno(turno)}`, { size: 11, bold: true }); ws.getRow(5).height = 20;
+  area(6, 1, 6, 8, `${tituloAnalisis(T)} (APROBADOS, REPROBADOS Y PROMEDIO DE APROVECHAMIENTO)`, { bold: true, h: "left" });
+  area(6, 9, 6, 11, `CICLO ESCOLAR ${S.cfg.ciclo.replace("-", " – ")}`, { bold: true, h: "right" }); ws.getRow(6).height = 24;
+  const hd = ["NP", "PROFESOR", "ASIGNATURA", "GRADO", "GRUPO", "EXISTENCIA", "NÚMERO DE APROBADOS", "NÚMERO DE REPROBADOS", "PORCENTAJE APROBADOS", "PORCENTAJE REPROBADOS", "PROMEDIO DE GRUPO"];
+  hd.forEach((t, i) => { const c = ws.getCell(7, i + 1); c.value = t; st(c, { bold: true, border: true, size: 8, fill: { type: "pattern", pattern: "solid", fgColor: { argb: "FFE8EDF5" } } }); }); ws.getRow(7).height = 36;
+  let y = 8, np = 0;
+  for (const [d, fs] of filas) {
+    np++;
+    fs.forEach((x, i) => {
+      const vals = [i ? "" : np, i ? "" : nombreDocente(d), x.materia, x.grado, x.grupo, x.ex, x.n ? x.ap : "", x.n ? x.rp : "", x.n ? Math.round(x.pa * 10) / 10 : "", x.n ? Math.round(x.pr * 10) / 10 : "", x.prom == null ? "" : trunc1(x.prom)];
+      vals.forEach((v, k) => { const c = ws.getCell(y, k + 1); c.value = v; st(c, { border: true, h: k === 1 || k === 2 ? "left" : "center", wrap: false, fmt: k === 8 || k === 9 ? "0.#" : k === 10 ? "0.0" : undefined, color: k === 10 && x.prom != null && trunc1(x.prom) < 6 ? "FFC00000" : undefined, bold: k === 10 && x.prom != null && trunc1(x.prom) < 6 }); if (x.n < x.ex) c.fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FFFFF3C4" } }; });
+      y++;
+    });
+  }
+  ws.pageSetup.printTitlesRow = "7:7";
+  y += 1; area(y, 1, y, 11, `${r.lugar}, ${S.rep.fecha}.`, { h: "left", size: 9 }); y += 3;
+  const lf = firmasInforme(r, turno), cols = [[1, 11]], n = lf.length, ancho = Math.floor(11 / n);
+  lf.forEach(([t, nom, cargo], i) => {
+    const c1 = i * ancho + 1, c2 = i === n - 1 ? 11 : (i + 1) * ancho;
+    area(y, c1, y, c2, t, { bold: true, size: 9 }); area(y + 2, c1, y + 2, c2, "______________________________", { size: 9 }); area(y + 3, c1, y + 3, c2, nom, { bold: true, size: 9 }); area(y + 4, c1, y + 4, c2, cargo, { size: 8 });
+  });
+  ws.getRow(y + 1).height = 30;
+  descargar(new Blob([await wb.xlsx.writeBuffer()], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" }), `Informe_${T === "F" ? "FINAL" : T + "TRIM"}_${turno}_${S.cfg.ciclo}.xlsx`);
 }
 
 /* =====================================================================
@@ -3449,6 +3487,7 @@ document.addEventListener("click", async ev => {
       case "nuevoCiclo": await nuevoCiclo(); break;
       case "desbloquear": if (await confirmar(`¿Desbloquear el ${NOMT[d.t]} de este concentrado? El docente podrá volver a modificar esas calificaciones hasta que vuelva a imprimir o descargar.`, "Desbloquear")) { await update(ref(db, `bloqueos/${d.a}/${d.t}`), { abierto: true, abiertoPor: S.perfil?.email || "", abiertoFecha: Date.now() }); registrar(d.a, { campo: "bloqueo", detalle: `Se desbloqueó el ${NOMT[d.t]}`, antes: "Bloqueado", despues: "Abierto" }); toast("Trimestre desbloqueado.", "ok"); } break;
       case "infWord": b.disabled = true; await informeWord(); b.disabled = false; break;
+      case "infXls": b.disabled = true; await informeExcel(); b.disabled = false; break;
       case "infPrint": { const c = document.body.classList; $("#pgsize").textContent = "@page{size:letter landscape;margin:0}@media print{#app{padding:9mm}}"; c.add("imp-inf"); window.print(); setTimeout(() => c.remove("imp-inf"), 500); break; }
       case "repGuardar": { await update(ref(db, "config/reporte"), repCfg()); S.rep.local = {}; toast("Datos del informe guardados.", "ok"); break; }
       case "repQuitarLogo": S.rep.local.logo = ""; render(); break;
